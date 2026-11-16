@@ -78,7 +78,7 @@ async function caption(text, seconds = 5) {
       pointerEvents: 'none',
       boxSizing: 'border-box',
     });
-    document.body.appendChild(element);
+    (document.querySelector('dialog[open]') ?? document.body).appendChild(element);
   }, text);
   await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 }

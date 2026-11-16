@@ -221,6 +221,7 @@ test('FR-09: network failure keeps draft and retry saves after reconnect', async
   context,
   request,
 }) => {
+  test.setTimeout(60000);
   await login(page, await newAccount(request));
   await addTask(page, '네트워크 테스트');
   await page.getByRole('button', { name: '네트워크 테스트 수정', exact: true }).click();
@@ -234,4 +235,14 @@ test('FR-09: network failure keeps draft and retry saves after reconnect', async
   await context.setOffline(false);
   await page.getByRole('button', { name: '다시 시도', exact: true }).click();
   await expect(page.locator('.task-text')).toContainText('실패해도 남는 내용');
+  await page.route('http://127.0.0.1:8080/**', (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('기록을 불러오지 못했어요', {
+    timeout: 20000,
+  });
+  await page.unroute('http://127.0.0.1:8080/**');
+  await page.getByRole('button', { name: '다시 시도', exact: true }).click();
+  await expect(page.locator('.task-text')).toContainText('실패해도 남는 내용', {
+    timeout: 20000,
+  });
 });
