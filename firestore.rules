@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function planPath(uid, id) { return /databases/$(database)/documents/users/$(uid)/weeklyItems/$(id); }
+    function taskPath(uid, id) { return /databases/$(database)/documents/users/$(uid)/tasks/$(id); }
+    function slotPath(uid, week, color) { return /databases/$(database)/documents/users/$(uid)/weeks/$(week)/colors/$(color); }
+    function historyPath(uid, id, revision) { return /databases/$(database)/documents/users/$(uid)/tasks/$(id)/revisions/$(string(revision)); }
+    function text(value, max) { return value is string && value.size() > 0 && value.size() <= max && value.matches('(?s).*[^\\s].*'); }
+    function date(value) { return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function color(value) { return value in ['orange', 'teal', 'plum', 'green', 'ochre', 'slate']; }
+    function validPlan(d) {
+      return d.keys().hasAll(['weekStart','title','solution','colorKey','revision','archivedAt','createdAt','updatedAt'])
+        && d.keys().hasOnly(['weekStart','title','solution','colorKey','revision','archivedAt','createdAt','updatedAt'])
+        && date(d.weekStart) && text(d.title, 120) && text(d.solution, 10000) && color(d.colorKey)
+        && d.revision is int && d.revision >= 0 && d.createdAt is timestamp && d.updatedAt is timestamp
+        && (d.archivedAt == null || d.archivedAt is timestamp);
+    }
+    function planHasSlot(uid, id, d) { return getAfter(slotPath(uid, d.weekStart, d.colorKey)).data.itemId == id; }
+    function validTask(d) {
+      return d.keys().hasAll(['date','weeklyItemId','weeklyTitleSnapshot','text','status','revision','historyCount','completedAt','archivedAt','createdAt','updatedAt'])
+        && d.keys().hasOnly(['date','weeklyItemId','weeklyTitleSnapshot','text','status','revision','historyCount','completedAt','archivedAt','createdAt','updatedAt'])
+        && date(d.date) && text(d.text, 10000) && d.status in ['pending','completed']
+        && d.revision is int && d.revision >= 0 && d.historyCount is int && d.historyCount >= 0 && d.historyCount <= d.revision && d.createdAt is timestamp && d.updatedAt is timestamp
+        && ((d.weeklyItemId == null && d.weeklyTitleSnapshot == null)
+          || (d.weeklyItemId is string && text(d.weeklyTitleSnapshot, 120)))
+        && ((d.status == 'pending' && d.completedAt == null) || (d.status == 'completed' && d.completedAt is timestamp))
+        && (d.archivedAt == null || d.archivedAt is timestamp);
+    }
+    function validLink(uid, d) {
+      return d.weeklyItemId == null ||
+        (get(planPath(uid, d.weeklyItemId)).data.archivedAt == null
+          && get(planPath(uid, d.weeklyItemId)).data.title == d.weeklyTitleSnapshot);
+    }
+    function pairedHistory(uid, id) {
+      let h = getAfter(historyPath(uid, id, resource.data.revision)).data;
+      return h.text == resource.data.text && h.previousRevision == resource.data.revision && h.replacedAt == request.time;
+    }
+    match /users/{uid}/weeklyItems/{id} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validPlan(request.resource.data)
+        && request.resource.data.revision == 0 && request.resource.data.archivedAt == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && planHasSlot(uid, id, request.resource.data);
+      allow update: if owner(uid) && validPlan(request.resource.data) && resource.data.archivedAt == null
+        && request.resource.data.weekStart == resource.data.weekStart && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time && request.resource.data.revision == resource.data.revision + 1
+        && (
+          (request.resource.data.archivedAt == null && planHasSlot(uid, id, request.resource.data)
+            && (request.resource.data.colorKey == resource.data.colorKey || !existsAfter(slotPath(uid, resource.data.weekStart, resource.data.colorKey))))
+          || (request.resource.data.archivedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archivedAt','updatedAt','revision'])
+            && !existsAfter(slotPath(uid, resource.data.weekStart, resource.data.colorKey)))
+        );
+      allow delete: if false;
+    }
+    // A six-document color registry serializes concurrent claims for each week.
+    match /users/{uid}/weeks/{week}/colors/{key} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && date(week) && color(key)
+        && request.resource.data.keys().hasOnly(['itemId']) && request.resource.data.itemId is string
+        && getAfter(planPath(uid, request.resource.data.itemId)).data.weekStart == week
+        && getAfter(planPath(uid, request.resource.data.itemId)).data.colorKey == key
+        && getAfter(planPath(uid, request.resource.data.itemId)).data.archivedAt == null;
+      allow update: if false;
+      allow delete: if owner(uid) && (getAfter(planPath(uid, resource.data.itemId)).data.archivedAt != null
+        || getAfter(planPath(uid, resource.data.itemId)).data.colorKey != key);
+    }
+    match /users/{uid}/tasks/{id} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validTask(request.resource.data) && validLink(uid, request.resource.data)
+        && request.resource.data.status == 'pending' && request.resource.data.revision == 0 && request.resource.data.historyCount == 0
+        && request.resource.data.archivedAt == null && request.resource.data.completedAt == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if owner(uid) && validTask(request.resource.data) && resource.data.archivedAt == null
+        && request.resource.data.revision == resource.data.revision + 1 && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.text != resource.data.text
+            && request.resource.data.historyCount == resource.data.historyCount + 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','revision','historyCount','updatedAt'])
+            && pairedHistory(uid, id))
+          || (request.resource.data.status != resource.data.status
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt','revision','updatedAt'])
+            && (request.resource.data.status == 'pending' || request.resource.data.completedAt == request.time))
+          || (request.resource.data.archivedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archivedAt','revision','updatedAt']))
+        );
+      allow delete: if false;
+      match /revisions/{revisionId} {
+        allow read: if owner(uid);
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasAll(['text','previousRevision','replacedAt'])
+          && request.resource.data.keys().hasOnly(['text','previousRevision','replacedAt'])
+          && request.resource.data.previousRevision is int
+          && revisionId == string(request.resource.data.previousRevision)
+          && request.resource.data.text == get(taskPath(uid, id)).data.text
+          && request.resource.data.previousRevision == get(taskPath(uid, id)).data.revision
+          && get(taskPath(uid, id)).data.archivedAt == null
+          && getAfter(taskPath(uid, id)).data.text != get(taskPath(uid, id)).data.text
+          && getAfter(taskPath(uid, id)).data.revision == get(taskPath(uid, id)).data.revision + 1
+          && request.resource.data.replacedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
