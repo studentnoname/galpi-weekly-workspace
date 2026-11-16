@@ -3,5 +3,16 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, strictPort: true },
-  build: { rollupOptions: { output: { manualChunks: id => id.includes('node_modules') && id.includes('firebase') ? 'firebase' : undefined } } },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('@firebase/firestore')) return 'firebase-firestore';
+          if (id.includes('@firebase/auth')) return 'firebase-auth';
+          if (id.includes('firebase')) return 'firebase-core';
+        },
+      },
+    },
+  },
 });

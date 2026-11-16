@@ -2,90 +2,236 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import { todayKST, addDays } from '../../src/domain/dates';
-const password='Study1234!';
+const password = 'Study1234!';
 async function newAccount(request: APIRequestContext) {
-  const email=`test-${crypto.randomUUID()}@example.com`;
-  const response=await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key',{data:{email,password,returnSecureToken:true}});
-  expect(response.ok()).toBeTruthy();return email;
+  const email = `test-${crypto.randomUUID()}@example.com`;
+  const response = await request.post(
+    'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key',
+    { data: { email, password, returnSecureToken: true } },
+  );
+  expect(response.ok()).toBeTruthy();
+  return email;
 }
-async function login(page: Page,email: string) {
-  await page.goto('/');await page.getByRole('textbox',{name:'이메일',exact:true}).fill(email);await page.getByLabel('비밀번호',{exact:true}).fill(password);
-  await page.getByRole('button',{name:'로그인',exact:true}).click();await expect(page.getByRole('navigation',{name:'주 메뉴'})).toBeVisible();
+async function login(page: Page, email: string) {
+  await page.goto('/');
+  await page.getByRole('textbox', { name: '이메일', exact: true }).fill(email);
+  await page.getByLabel('비밀번호', { exact: true }).fill(password);
+  await page.getByRole('button', { name: '로그인', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: '주 메뉴' })).toBeVisible();
   await expect(page.getByLabel('불러오는 중')).toHaveCount(0);
 }
-async function addPlan(page: Page,title='프로젝트 계획',solution='작게 나누고 직접 검증한다') {
-  await page.getByRole('button',{name:'주간 계획',exact:true}).click();
-  await page.getByRole('button',{name:'할 일 추가',exact:true}).first().click();
-  await page.getByRole('textbox',{name:'할 일 제목',exact:true}).fill(title);
-  await page.getByRole('textbox',{name:'해결 방법',exact:true}).fill(solution);
-  await page.getByRole('button',{name:'주간 계획 저장',exact:true}).click();
-  await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+async function addPlan(
+  page: Page,
+  title = '프로젝트 계획',
+  solution = '작게 나누고 직접 검증한다',
+) {
+  await page.getByRole('button', { name: '주간 계획', exact: true }).click();
+  await page.getByRole('button', { name: '할 일 추가', exact: true }).first().click();
+  await page.getByRole('textbox', { name: '할 일 제목', exact: true }).fill(title);
+  await page.getByRole('textbox', { name: '해결 방법', exact: true }).fill(solution);
+  await page.getByRole('button', { name: '주간 계획 저장', exact: true }).click();
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 }
-async function addTask(page: Page,text: string,plan?: string) {
-  await page.getByRole('button',{name:'오늘 작업',exact:true}).click();
-  if(plan) await page.getByRole('combobox',{name:'연결할 계획'}).selectOption({label:plan});
-  await page.getByRole('textbox',{name:'오늘 작업 내용'}).fill(text);
-  await page.getByRole('button',{name:'오늘 작업 추가',exact:true}).click();
-  await expect(page.getByRole('button',{name:text,exact:true})).toBeVisible();
+async function addTask(page: Page, text: string, plan?: string) {
+  await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
+  if (plan) await page.getByRole('combobox', { name: '연결할 계획' }).selectOption({ label: plan });
+  await page.getByRole('textbox', { name: '오늘 작업 내용' }).fill(text);
+  await page.getByRole('button', { name: '오늘 작업 추가', exact: true }).click();
+  await expect(page.getByRole('button', { name: text, exact: true })).toBeVisible();
 }
-async function editTask(page: Page,oldText: string,newText: string) {
-  await page.getByRole('button',{name:`${oldText} 수정`,exact:true}).click();
-  await page.getByRole('textbox',{name:'작업 수정 내용'}).fill(newText);
-  await page.getByRole('button',{name:'작업 수정 저장',exact:true}).click();
-  await expect(page.locator('.task-text').filter({hasText:newText})).toBeVisible();
+async function editTask(page: Page, oldText: string, newText: string) {
+  await page.getByRole('button', { name: `${oldText} 수정`, exact: true }).click();
+  await page.getByRole('textbox', { name: '작업 수정 내용' }).fill(newText);
+  await page.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+  await expect(page.locator('.task-text').filter({ hasText: newText })).toBeVisible();
 }
-test('FR-01/02: login errors, empty first page, weekly plan and calendar',async({page,request})=>{
-  await page.goto('/');await page.getByLabel('이메일',{exact:true}).fill('missing@example.com');await page.getByLabel('비밀번호',{exact:true}).fill('wrong-password');await page.getByRole('button',{name:'로그인',exact:true}).click();
+async function capture(page: Page, path: string, fullPage = true) {
+  await page.mouse.move(2, 2);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    (document.activeElement as HTMLElement)?.blur();
+    window.scrollTo(0, 0);
+  });
+  await page.screenshot({ path, fullPage });
+}
+test('FR-01/02: login errors, empty first page, weekly plan and calendar', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('이메일', { exact: true }).fill('missing@example.com');
+  await page.getByLabel('비밀번호', { exact: true }).fill('wrong-password');
+  await page.getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('이메일 또는 비밀번호가 맞지 않아요');
-  const email=await newAccount(request);await login(page,email);await expect(page.getByText('아직 계획이 없습니다',{exact:true})).toBeVisible();
-  await addPlan(page);await page.getByRole('button',{name:'프로젝트 계획 수정',exact:true}).click();await page.getByRole('textbox',{name:'해결 방법 수정'}).fill('수정된 해결 방법');await page.getByRole('button',{name:'계획 수정 저장',exact:true}).click();await expect(page.getByText('수정된 해결 방법',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'주 선택',exact:true}).click();await expect(page.getByRole('dialog',{name:'주 선택'})).toBeVisible();await page.getByRole('button',{name:'다음 달',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:/주 선택$/}).first().click();await expect(page.getByText('아직 계획이 없습니다',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'로그아웃',exact:true}).click();await expect(page.getByRole('button',{name:'로그인',exact:true})).toBeVisible();await page.reload();await expect(page.getByRole('navigation')).toHaveCount(0);
+  const email = await newAccount(request);
+  await login(page, email);
+  await expect(page.getByText('아직 계획이 없습니다', { exact: true })).toBeVisible();
+  await addPlan(page);
+  await page.getByRole('button', { name: '프로젝트 계획 수정', exact: true }).click();
+  await page.getByRole('textbox', { name: '해결 방법 수정' }).fill('수정된 해결 방법');
+  await page.getByRole('button', { name: '계획 수정 저장', exact: true }).click();
+  await expect(page.getByText('수정된 해결 방법', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '주 선택', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '주 선택' })).toBeVisible();
+  await page.getByRole('button', { name: '다음 달', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /주 선택$/ })
+    .first()
+    .click();
+  await expect(page.getByText('아직 계획이 없습니다', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await expect(page.getByRole('button', { name: '로그인', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
 });
-test('FR-04/05/06/07: unlinked task, two edits, completion persistence and archive',async({page,request})=>{
-  await login(page,await newAccount(request));await page.getByRole('button',{name:'오늘 작업',exact:true}).click();
-  await page.getByRole('button',{name:'오늘 작업 추가',exact:true}).click();await expect(page.getByRole('alert')).toContainText('내용을 입력해 주세요');
-  await addTask(page,'처음 작업');await expect(page.getByRole('heading',{name:'미연결',exact:true})).toBeVisible();
-  await page.getByRole('checkbox',{name:'처음 작업 완료',exact:true}).click();await expect(page.getByRole('checkbox',{name:'처음 작업 완료',exact:true})).toBeChecked();
-  await editTask(page,'처음 작업','첫 번째 수정');await editTask(page,'첫 번째 수정','최종 작업');
-  await expect(page.getByRole('checkbox',{name:'최종 작업 완료',exact:true})).toBeChecked();
-  await page.locator('.task-text').filter({hasText:'최종 작업'}).click();await expect(page.locator('.history-list>li')).toHaveCount(2);await expect(page.getByRole('button',{name:'자세히 보기',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'닫기',exact:true}).click();
-  await page.reload();await expect(page.getByRole('checkbox',{name:'최종 작업 완료',exact:true})).toBeChecked();await page.getByRole('checkbox',{name:'최종 작업 완료',exact:true}).click();await expect(page.getByRole('checkbox',{name:'최종 작업 완료',exact:true})).not.toBeChecked();
-  await page.getByRole('button',{name:'최종 작업 보관',exact:true}).click();await expect(page.locator('.task-text')).toHaveCount(0);
-  await page.getByRole('button',{name:'보관함',exact:true}).click();await page.getByRole('tab',{name:/일일/}).click();await expect(page.locator('.task-text')).toContainText('최종 작업');await expect(page.getByRole('checkbox')).toHaveCount(0);await expect(page.getByRole('button',{name:'최종 작업 수정',exact:true})).toHaveCount(0);
-  await page.locator('.task-text').click();await expect(page.locator('.history-list>li')).toHaveCount(2);
+test('FR-04/05/06/07: unlinked task, two edits, completion persistence and archive', async ({
+  page,
+  request,
+}) => {
+  await login(page, await newAccount(request));
+  await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
+  await page.getByRole('button', { name: '오늘 작업 추가', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('내용을 입력해 주세요');
+  await addTask(page, '처음 작업');
+  await expect(page.getByRole('heading', { name: '미연결', exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: '처음 작업 완료', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: '처음 작업 완료', exact: true })).toBeChecked();
+  await editTask(page, '처음 작업', '첫 번째 수정');
+  await editTask(page, '첫 번째 수정', '최종 작업');
+  await expect(page.getByRole('checkbox', { name: '최종 작업 완료', exact: true })).toBeChecked();
+  await page.locator('.task-text').filter({ hasText: '최종 작업' }).click();
+  await expect(page.locator('.history-list>li')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '자세히 보기', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: '최종 작업 완료', exact: true })).toBeChecked();
+  await page.getByRole('checkbox', { name: '최종 작업 완료', exact: true }).click();
+  await expect(
+    page.getByRole('checkbox', { name: '최종 작업 완료', exact: true }),
+  ).not.toBeChecked();
+  await page.getByRole('button', { name: '최종 작업 보관', exact: true }).click();
+  await expect(page.locator('.task-text')).toHaveCount(0);
+  await page.getByRole('button', { name: '보관함', exact: true }).click();
+  await page.getByRole('tab', { name: /일일/ }).click();
+  await expect(page.locator('.task-text')).toContainText('최종 작업');
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '최종 작업 수정', exact: true })).toHaveCount(0);
+  await page.locator('.task-text').click();
+  await expect(page.locator('.history-list>li')).toHaveCount(2);
 });
-test('FR-02/07: six active colors, unavailable swatches, archive and color reuse',async({page,request})=>{
-  await login(page,await newAccount(request));for(let i=1;i<=6;i++) await addPlan(page,`색상 계획 ${i}`);
-  await expect(page.getByRole('button',{name:'할 일 추가',exact:true})).toBeDisabled();await expect(page.getByText(/6색을 모두 사용했어요/)).toBeVisible();
-  await page.getByRole('button',{name:'색상 계획 1 색상 선택',exact:true}).click();await expect(page.locator('.swatch:disabled')).toHaveCount(5);await page.getByRole('button',{name:'색상 선택 닫기',exact:true}).click();
-  await page.getByRole('button',{name:'색상 계획 1 보관',exact:true}).click();await expect(page.getByRole('button',{name:'할 일 추가',exact:true})).toBeEnabled();await addPlan(page,'재사용한 색상');
-  await page.getByRole('button',{name:'보관함',exact:true}).click();await expect(page.getByRole('heading',{name:'색상 계획 1',exact:true})).toBeVisible();
+test('FR-02/07: six active colors, unavailable swatches, archive and color reuse', async ({
+  page,
+  request,
+}) => {
+  await login(page, await newAccount(request));
+  for (let i = 1; i <= 6; i++) await addPlan(page, `색상 계획 ${i}`);
+  await expect(page.getByRole('button', { name: '할 일 추가', exact: true })).toBeDisabled();
+  await expect(page.getByText(/6색을 모두 사용했어요/)).toBeVisible();
+  await page.getByRole('button', { name: '색상 계획 1 색상 선택', exact: true }).click();
+  await expect(page.locator('.swatch:disabled')).toHaveCount(5);
+  await page.getByRole('button', { name: '색상 선택 닫기', exact: true }).click();
+  await page.getByRole('button', { name: '색상 계획 1 보관', exact: true }).click();
+  await expect(page.getByRole('button', { name: '할 일 추가', exact: true })).toBeEnabled();
+  await addPlan(page, '재사용한 색상');
+  await page.getByRole('button', { name: '보관함', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '색상 계획 1', exact: true })).toBeVisible();
 });
-test('FR-03/05 and AT-07: reference panels, 90-character folding and accessible layouts',async({page})=>{
-  await login(page,'student@example.com');await expect(page.locator('.task-text')).toHaveCount(4);
-  await page.getByRole('button',{name:'최근 과거 작업',exact:true}).click();await expect(page.getByText(`${addDays(todayKST(),-3)}`,{exact:false})).toBeVisible();await expect(page.getByText('(3일 전)',{exact:true})).toBeVisible();await expect(page.locator('.task-text')).toHaveCount(4);
-  await page.locator('.task-text').filter({hasText:'Firebase 인증'}).click();await expect(page.locator('.history-list>li')).toHaveCount(2);await expect(page.getByRole('button',{name:'자세히 보기',exact:true})).toHaveCount(2);await page.getByRole('button',{name:'자세히 보기',exact:true}).first().click();await expect(page.getByRole('button',{name:'접기',exact:true})).toHaveCount(1);await page.getByRole('button',{name:'접기',exact:true}).click();
-  await mkdir('output/screenshots',{recursive:true});await page.screenshot({path:'output/screenshots/history-desktop.png',fullPage:true});await page.getByRole('button',{name:'닫기',exact:true}).click();
-  const results=await new AxeBuilder({page}).analyze();expect(results.violations).toEqual([]);
-  await page.screenshot({path:'output/screenshots/today-desktop.png',fullPage:true});
-  await page.getByRole('button',{name:'주간 계획',exact:true}).click();await page.screenshot({path:'output/screenshots/weekly-desktop.png',fullPage:true});
-  for(const [width,height,name] of [[390,844,'mobile'],[820,1180,'tablet']] as const) {
-    await page.setViewportSize({width,height});await page.getByRole('button',{name:'오늘 작업',exact:true}).click();
-    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-    const buttons=page.locator('.icon-button:visible');for(let i=0;i<await buttons.count();i++){const box=await buttons.nth(i).boundingBox();expect(box!.width).toBeGreaterThanOrEqual(44);expect(box!.height).toBeGreaterThanOrEqual(44);expect(await buttons.nth(i).getAttribute('aria-label')).toBeTruthy();expect(await buttons.nth(i).getAttribute('title')).toBeTruthy();}
-    expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);await page.screenshot({path:`output/screenshots/today-${name}.png`,fullPage:true});
+test('FR-03/05 and AT-07: reference panels, 90-character folding and accessible layouts', async ({
+  page,
+}) => {
+  await login(page, 'student@example.com');
+  await expect(page.locator('.task-text')).toHaveCount(4);
+  await page.getByRole('button', { name: '최근 과거 작업', exact: true }).click();
+  await expect(page.getByText(`${addDays(todayKST(), -3)}`, { exact: false })).toBeVisible();
+  await expect(page.getByText('(3일 전)', { exact: true })).toBeVisible();
+  await expect(page.locator('.task-text')).toHaveCount(4);
+  await page.locator('.task-text').filter({ hasText: 'Firebase 인증' }).click();
+  await expect(page.locator('.history-list>li')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '자세히 보기', exact: true })).toHaveCount(2);
+  await page.getByRole('button', { name: '자세히 보기', exact: true }).first().click();
+  await expect(page.getByRole('button', { name: '접기', exact: true })).toHaveCount(1);
+  await page.getByRole('button', { name: '접기', exact: true }).click();
+  await mkdir('output/screenshots', { recursive: true });
+  await capture(page, 'output/screenshots/history-desktop.png');
+  await page.getByRole('button', { name: '닫기', exact: true }).click();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  await capture(page, 'output/screenshots/today-desktop.png');
+  await page.getByRole('button', { name: '주간 계획', exact: true }).click();
+  await capture(page, 'output/screenshots/weekly-desktop.png');
+  for (const [width, height, name] of [
+    [390, 844, 'mobile'],
+    [820, 1180, 'tablet'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
+    const buttons = page.locator('.icon-button:visible');
+    for (let i = 0; i < (await buttons.count()); i++) {
+      const box = await buttons.nth(i).boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(await buttons.nth(i).getAttribute('aria-label')).toBeTruthy();
+      expect(await buttons.nth(i).getAttribute('title')).toBeTruthy();
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await capture(page, `output/screenshots/today-${name}.png`, false);
   }
+  await page.getByRole('button', { name: '주간 계획', exact: true }).click();
+  await page.getByRole('button', { name: '주 선택', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '주 선택' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '주 선택', exact: true })).toBeFocused();
 });
-test('FR-08/09: live synchronization and stale edit conflict preserve both inputs',async({page,browser,request})=>{
-  const email=await newAccount(request);await login(page,email);await addTask(page,'공유된 작업');
-  const context2=await browser.newContext();const second=await context2.newPage();await login(second,email);await expect(second.locator('.task-text')).toContainText('공유된 작업');
-  await page.getByRole('button',{name:'공유된 작업 수정',exact:true}).click();await page.getByRole('textbox',{name:'작업 수정 내용'}).fill('보존할 내 입력');
-  await editTask(second,'공유된 작업','다른 기기의 최신 작업');
-  await page.getByRole('button',{name:'작업 수정 저장',exact:true}).click();await expect(page.getByRole('alert')).toContainText('다른 기기에서 먼저 수정했어요');await expect(page.getByRole('textbox',{name:'작업 수정 내용'})).toHaveValue('보존할 내 입력');await expect(page.getByRole('alert')).toContainText('다른 기기의 최신 작업');
-  await page.getByRole('button',{name:'최신 기록에서 다시 수정',exact:true}).click();await expect(page.getByRole('textbox',{name:'작업 수정 내용'})).toHaveValue('다른 기기의 최신 작업');await page.getByRole('textbox',{name:'작업 수정 내용'}).fill('확인 후 합친 작업');await page.getByRole('button',{name:'작업 수정 저장',exact:true}).click();await expect(second.locator('.task-text')).toContainText('확인 후 합친 작업');await context2.close();
+test('FR-08/09: live synchronization and stale edit conflict preserve both inputs', async ({
+  page,
+  browser,
+  request,
+}) => {
+  const email = await newAccount(request);
+  await login(page, email);
+  await addTask(page, '공유된 작업');
+  const context2 = await browser.newContext();
+  const second = await context2.newPage();
+  await login(second, email);
+  await expect(second.locator('.task-text')).toContainText('공유된 작업');
+  await page.getByRole('button', { name: '공유된 작업 수정', exact: true }).click();
+  await page.getByRole('textbox', { name: '작업 수정 내용' }).fill('보존할 내 입력');
+  await editTask(second, '공유된 작업', '다른 기기의 최신 작업');
+  await page.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('다른 기기에서 먼저 수정했어요');
+  await expect(page.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue('보존할 내 입력');
+  await expect(page.getByRole('alert')).toContainText('다른 기기의 최신 작업');
+  await page.getByRole('button', { name: '최신 기록에서 다시 수정', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(
+    '다른 기기의 최신 작업',
+  );
+  await page.getByRole('textbox', { name: '작업 수정 내용' }).fill('확인 후 합친 작업');
+  await page.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+  await expect(second.locator('.task-text')).toContainText('확인 후 합친 작업');
+  await context2.close();
 });
-test('FR-09: network failure keeps draft and retry saves after reconnect',async({page,context,request})=>{
-  await login(page,await newAccount(request));await addTask(page,'네트워크 테스트');await page.getByRole('button',{name:'네트워크 테스트 수정',exact:true}).click();await page.getByRole('textbox',{name:'작업 수정 내용'}).fill('실패해도 남는 내용');
-  await context.setOffline(true);await page.getByRole('button',{name:'작업 수정 저장',exact:true}).click();await expect(page.getByRole('alert')).toContainText('저장하지 못했어요',{timeout:35000});await expect(page.getByRole('textbox',{name:'작업 수정 내용'})).toHaveValue('실패해도 남는 내용');await context.setOffline(false);await page.getByRole('button',{name:'다시 시도',exact:true}).click();await expect(page.locator('.task-text')).toContainText('실패해도 남는 내용');
+test('FR-09: network failure keeps draft and retry saves after reconnect', async ({
+  page,
+  context,
+  request,
+}) => {
+  await login(page, await newAccount(request));
+  await addTask(page, '네트워크 테스트');
+  await page.getByRole('button', { name: '네트워크 테스트 수정', exact: true }).click();
+  await page.getByRole('textbox', { name: '작업 수정 내용' }).fill('실패해도 남는 내용');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('저장하지 못했어요', { timeout: 35000 });
+  await expect(page.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(
+    '실패해도 남는 내용',
+  );
+  await context.setOffline(false);
+  await page.getByRole('button', { name: '다시 시도', exact: true }).click();
+  await expect(page.locator('.task-text')).toContainText('실패해도 남는 내용');
 });
