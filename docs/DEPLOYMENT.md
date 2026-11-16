@@ -6,6 +6,7 @@
 - Firebase 프로젝트: `galpi-weekly-20261116`, 표시 이름 `Galpi Weekly Workspace`.
 - 웹 앱: `1:569345078210:web:c09a81b4df39e3d5df1c5b`.
 - Firestore: `(default)`, 서울 `asia-northeast3`, Standard 무료 할당 데이터베이스.
+- 실제 Firestore Security Rules와 인덱스 배포 완료. Rules 릴리스: `3822e18d-6173-4abb-9046-eab020dbe7fd`.
 - Firebase 콘솔: https://console.firebase.google.com/project/galpi-weekly-20261116/overview
 - 기존 Firebase 프로젝트와 GitHub 저장소는 변경하지 않았다.
 

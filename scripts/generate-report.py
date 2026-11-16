@@ -4,8 +4,7 @@ from xml.sax.saxutils import escape
 import json
 import re
 import textwrap
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timezone, timedelta
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -62,7 +61,7 @@ def diagram(labels):
     d=Drawing(WIDTH,73);gap=13;n=len(labels);box=(WIDTH-gap*(n-1))/n
     for i,label in enumerate(labels):
         x=i*(box+gap);d.add(Rect(x,22,box,39,fillColor=PAPER,strokeColor=BLUE if i==1 else LINE,strokeWidth=.8))
-        lines=textwrap.wrap(label,13)
+        lines=textwrap.wrap(label,26)
         for j,line in enumerate(lines[:2]):d.add(String(x+box/2,44-j*12,line,fontName='KR',fontSize=7.8,textAnchor='middle',fillColor=INK))
         if i<n-1:
             d.add(Line(x+box+2,41,x+box+gap-2,41,strokeColor=BLUE,strokeWidth=.8))
@@ -109,7 +108,7 @@ def page(canvas,doc):
     if doc.page>1:canvas.drawString(44,A4[1]-27,'GALPI / WEEKLY PLANS & DAILY STEPS')
     canvas.restoreState()
 
-now=datetime.now(ZoneInfo('Asia/Seoul')).strftime('%Y.%m.%d')
+now=datetime.now(timezone(timedelta(hours=9))).strftime('%Y.%m.%d')
 story.extend([Spacer(1,58),p('TERM PROJECT / IMPLEMENTATION & VERIFICATION','eyebrow'),Spacer(1,27),p('갈피.','cover'),p('주간 계획과<br/>일일 작업 관리','h1'),Spacer(1,20),p('React + TypeScript / Firebase Authentication / Cloud Firestore','small'),Spacer(1,35),diagram(['주간 계획','오늘 작업','수정·완료','변경 이력']),Spacer(1,28),p(f'요구사항 기준: v1.4 (2026.11.16) / 작성일: {now}'),p('로컬 구현·자동화 검증 결과와 실제 수행 근거를 정리했습니다. 지정 Claude 검토·JCloud 배포·실제 장치 검증이 남아 있어 최종 제출 완료로 판정하지 않습니다.'),p('이름·학번·팀 구성: 제출 전 본인 정보 확인 필요','small'),PageBreak()])
 heading('01 / SERVICE & SCOPE','서비스와 확인된 결과')
 story.append(p('해야 할 일과 해결 방법을 주간 기준으로 정리하고, 최근 과거 기록을 참고해 오늘 작업을 직접 작성하는 개인용 웹서비스입니다. 최신 본문은 목록에, 이전 본문과 변경 시각은 이력에 보존합니다.'))
@@ -121,7 +120,9 @@ for name in ['unit','rules']:
 e2e=json.loads((ROOT/'output/test-results/e2e.json').read_text(encoding='utf8'));counts.append(('E2E',e2e['stats']['expected'],e2e['stats']['unexpected']))
 markdown('| 검증 | 통과 | 실패 |\n| --- | --- | --- |\n'+'\n'.join(f'| {name} | {passed} | {failed} |' for name,passed,failed in counts))
 story.append(p('빌드: TypeScript·Vite 프로덕션 빌드 통과. 의존성: production 감사에서 알려진 취약점 0건. 개발 도구 하위 의존성의 moderate 경고는 개발 기록에 별도 남겼습니다.'))
-story.append(p('초기 범위 제외: 알림, 외부 캘린더 연동, 공유·협업, 오프라인 편집.','small'));story.append(PageBreak())
+story.append(p('초기 범위 제외: 알림, 외부 캘린더 연동, 공유·협업, 오프라인 편집.','small'))
+story.append(p('새 프로젝트이므로 패턴별 적용 전후는 대안 구조와 현재 구현을 비교한 것입니다. 기존 앱을 리팩터링한 이력을 뜻하지 않습니다.','small'))
+story.append(PageBreak())
 heading('02 / INTERFACE','실행 화면과 반응형 구성')
 story.append(p('실제 에뮬레이터 계정으로 로그인해 실행한 화면입니다. 예시 기록과 개인정보가 없는 테스트용 계정을 사용했습니다.'))
 story.append(picture(ROOT/'output/screenshots/today-desktop.png',height=515));story.append(p('오늘 작업: 날짜 → 이번 주 막대 → 열린 참고 패널 → 작성 → 색상 그룹 목록.','small'));story.append(PageBreak())
@@ -135,9 +136,26 @@ markdown(arch.split('## 디자인 패턴 8종')[0],skip_title=True)
 story.append(PageBreak())
 patterns=arch.split('## 디자인 패턴 8종')[1].split('참고:')[0]
 relations=[['Command / 화면','WorkspaceRepository','Firestore / Memory'],['로그인 화면','AuthPort / Adapter','Firebase Auth'],['Firestore 저장','onSnapshot 콜백','React / Facade'],['입력 이벤트','CommandExecutor','Command / Repository'],['기능 명령','LoggingRepository','실제 Repository'],['Task / Command','상태 객체','허용 / 거절'],['Facade','DateRangeStrategy','Weekly / Past'],['구독 스냅샷','WorkspaceFacade','화면 모델']]
+excerpts=[
+ ('src/application/ports.ts','export interface WorkspaceRepository',12),
+ ('src/infrastructure/firebase.ts','async signIn(',15),
+ ('src/infrastructure/firestore-repository.ts','const stopPlans = onSnapshot',14),
+ ('src/application/commands.ts','export class EditTaskCommand',14),
+ ('src/infrastructure/logging-repository.ts','private async run',15),
+ ('src/domain/task-state.ts','class ArchivedState',11),
+ ('src/domain/dates.ts','export class WeeklyRange',13),
+ ('src/application/workspace-facade.ts','  compose(',14),
+]
 for i,block in enumerate(re.split(r'(?m)^### ',patterns)[1:]):
     title,*body=block.splitlines();heading(f'04 / DESIGN PATTERNS {i+1:02d} / 08',title)
-    story.append(diagram(relations[i]));markdown('\n'.join(body));story.append(PageBreak())
+    story.append(diagram(relations[i]));markdown('\n'.join(body))
+    source,needle,length=excerpts[i]
+    source_lines=(ROOT/source).read_text(encoding='utf8').splitlines()
+    start=next(j for j,line in enumerate(source_lines) if needle in line)
+    story.append(p('핵심 코드 · 실제 구현 발췌','h3'))
+    story.append(p(f'{source}:{start+1}','small'))
+    story.append(Paragraph('<br/>'.join(escape(s).replace(' ','&#160;') for s in source_lines[start:start+length]),styles['code']))
+    story.append(PageBreak())
 heading('05 / ACCEPTANCE','검증 시나리오와 실제 결과')
 markdown((ROOT/'docs/ACCEPTANCE.md').read_text(encoding='utf8'),skip_title=True)
 story.append(PageBreak())

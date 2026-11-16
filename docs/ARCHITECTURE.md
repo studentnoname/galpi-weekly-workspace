@@ -73,6 +73,8 @@ users/{uid}
 
 ## 디자인 패턴 8종
 
+새 프로젝트이므로 아래 ‘적용 전후’는 패턴을 사용하지 않는 대안 구조와 현재 구현의 비교다. 기존 앱을 리팩터링한 개발 이력을 뜻하지 않는다.
+
 ### DP-01 Repository
 
 - 위치: `application/ports.ts::WorkspaceRepository`, `infrastructure/firestore-repository.ts::FirestoreWorkspaceRepository`, `memory-repository.ts::MemoryRepository`.
