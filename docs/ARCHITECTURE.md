@@ -56,6 +56,7 @@ users/{uid}
 - 이력은 변경 전 본문을 보존한다. 시간순으로 다음 이력의 이전 본문 또는 현재 작업 본문을 이용해 변경 후 본문을 복원한다. 완료 체크로 revision 번호가 건너뛰어도 본문 연결은 유지된다.
 - 주간 계획의 revision은 충돌 방지용 추가 필드다. 주간 변경 이력을 생성하는 것은 아니다.
 - 색상 슬롯은 같은 주·같은 색마다 하나의 문서만 허용한다. 계획 생성·색 변경·보관 시 계획과 슬롯을 함께 바꿔 기기 간 동시 추가에서도 고유성을 유지한다.
+- 작업은 변경 이력과 주간 연결의 추적 가능성을 보존하기 위해 물리 삭제 대신 보관한다. 보관한 항목은 읽기 전용이며 이력도 계속 조회할 수 있다.
 - 계획은 물리 삭제하지 않으므로 보관 후에도 기존 작업의 연결 ID와 색을 조회할 수 있다. 제목 스냅샷은 생성 당시 제목을 보존한다.
 
 ## 권한·무결성
@@ -84,6 +85,7 @@ users/{uid}
 - 적용 전후: 화면의 Firebase 의존을 저장 포트 의존으로 변경했다.
 - 핵심 코드: `constructor(private repo: WorkspaceRepository, ...)`, `return this.repo.editTask(...)`.
 - 검증: 같은 명령을 메모리 구현으로 단위 테스트하고 Firestore 구현을 Rules 테스트로 실제 호출한다.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `executes create, toggle and edit through Command with Repository and State`.
 - 한계: 메모리 구현은 보안 규칙 대체물이 아니다. 서버 시각과 동시 요청의 보안 검증은 별도로 확인한다.
 
 ### DP-02 Adapter
@@ -95,6 +97,7 @@ users/{uid}
 - 적용 전후: 화면은 SDK 인증 객체 대신 Account와 일관된 오류 문구를 사용한다.
 - 핵심 코드: `onAuthStateChanged(..., user => next(user ? { uid, email } : null))`.
 - 검증: 브라우저에서 인증 실패, 로그인, 로그아웃, 새로고침 후 보호 화면 차단 확인.
+- 실제 검사명: `tests/e2e/workspace.spec.ts`의 `FR-01/02: login errors, empty first page, weekly plan and calendar`.
 - 장점·한계: 인증 경계가 명확해진다. 가입·비밀번호 재설정은 초기 명세 범위 밖이다.
 
 ### DP-03 Observer
@@ -106,6 +109,7 @@ users/{uid}
 - 적용 전후: 수동 재조회에서 열린 두 세션 자동 갱신으로 바뀐다.
 - 핵심 코드: `return () => { stopPlans(); stopTasks(); }`.
 - 검증: E2E의 두 독립 브라우저 컨텍스트에서 저장·충돌·재편집 후 상대 화면 갱신, 단위 테스트의 구독 해제 후 콜백 중단.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `unsubscribes observers and stops receiving updates`.
 - 한계: 현재 개인 사용자 전체 목록 구독으로 대규모 기록의 읽기 비용·메모리가 증가한다.
 
 ### DP-04 Command
@@ -117,6 +121,7 @@ users/{uid}
 - 적용 전후: 이벤트 핸들러가 입력 상태와 결과 표시를 담당하고 업무 요청은 명령으로 실행한다.
 - 핵심 코드: `executor.run(new EditTaskCommand(repository, editing, text))`.
 - 검증: 실제 명령 실행으로 작업 생성·완료·본문 수정·보관 거절을 테스트한다.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `executes create, toggle and edit through Command with Repository and State`.
 - 한계: 실행 취소·재실행 큐는 구현하지 않았으며 패턴 적용으로 그런 기능이 생겼다고 주장하지 않는다.
 
 ### DP-05 Decorator
@@ -128,6 +133,7 @@ users/{uid}
 - 적용 전후: 저장소 구현을 바꾸지 않고 작업명·결과·시간 진단을 추가한다.
 - 핵심 코드: `this.run('task.edit', () => this.inner.editTask(task, text))`.
 - 검증: 단위 테스트에서 반환 결과·충돌 오류가 유지되고 로그에 작업 본문·기밀 텍스트가 없음을 확인한다.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `Decorator forwards success and errors without logging private content`.
 - 한계: 현재 진단은 개발 콘솔에만 기록한다. 원격 관측 시스템을 구성한 것은 아니다.
 
 ### DP-06 State
@@ -139,6 +145,7 @@ users/{uid}
 - 적용 전후: 완료 상태는 반대 상태를 반환하고 보관 상태는 동일한 오류로 모든 변경을 거절한다.
 - 핵심 코드: `stateOf(latest).assertEditable(); const status = stateOf(current).toggle()`.
 - 검증: 완료된 본문 수정 시 완료 시각 보존, 직접 해제, 보관 상태 수정·체크 거절.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `rejects all changes to archived tasks and preserves history`.
 - 한계: UI 상태(팝업·로딩) 전체를 State 패턴으로 모델링하지 않았다. Rules에서도 별도 거절이 필요하다.
 
 ### DP-07 Strategy
@@ -150,6 +157,7 @@ users/{uid}
 - 적용 전후: 날짜 범위 계산을 화면·데이터 필터에서 분리했다.
 - 핵심 코드: `this.weekly.range(today)`, `this.past.range(today)`.
 - 검증: 한국 자정·월요일·일요일·연말·윤년·달력 날짜 차이를 단위 테스트한다.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `uses replaceable weekly and past range strategies`.
 - 한계: 명세가 요구한 한국 시간·월~일에 맞춘 정책이며 사용자별 시간대 선택은 제공하지 않는다.
 
 ### DP-08 Facade
@@ -161,6 +169,7 @@ users/{uid}
 - 적용 전후: 화면은 currentPlans·todayTasks·previous·archives·initialPage를 사용한다.
 - 핵심 코드: `initialPage: todayTasks.length ? 'today' : 'weekly'`.
 - 검증: 오늘 완료 작업 한 건도 오늘 화면으로 진입, 보관 기록 제외, 주 경계를 넘는 최근 기록 조회, 자동 복사 없음.
+- 실제 검사명: `tests/unit/domain.test.ts`의 `finds most recent nonarchived past work across weeks without copying`.
 - 한계: Facade는 React 상태를 직접 관리하거나 원격 요청을 재실행하지 않는다. 개인용 구독 스냅샷을 조합하는 책임만 갖는다.
 
 참고: [Firebase 트랜잭션·원자적 쓰기](https://firebase.google.com/docs/firestore/manage-data/transactions), [Firebase Rules](https://firebase.google.com/docs/rules/manage-deploy), [Vite](https://vite.dev/guide/).

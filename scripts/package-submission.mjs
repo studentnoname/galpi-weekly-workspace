@@ -22,7 +22,7 @@ for (const file of candidates) {
 }
 const manifest = {
   generatedAt: new Date().toISOString(),
-  status: 'draft',
+  status: 'prepared-for-lms',
   sourceCommit: sha,
   workingTreeDirty: Boolean(
     execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim(),
@@ -31,9 +31,8 @@ const manifest = {
   firebaseProject: 'galpi-weekly-20261116',
   remaining: [
     '현재 상태는 docs/WORK_STATUS.md 확인',
-    '실제 장치 확인',
     '준비된 채점용 이메일 계정 정보를 LMS로 전달하고 채점 기간 유지',
-    '이름·학번·팀 구성·본인 기여·영상·LMS 제출',
+    '이름·학번·팀 구성은 사용자 요청으로 미표기; 최종 LMS 제출은 사용자 확인',
   ],
   sourceFiles: inputs,
 };

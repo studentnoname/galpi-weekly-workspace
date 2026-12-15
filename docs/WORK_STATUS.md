@@ -24,30 +24,29 @@ Google 로그인(앱·설정 모드·관련 검사), HTTP 전면 로그인 차�
 - 이번에는 정적 빌드만 교체하고 Nginx 설정은 유지했다. 직전 릴리스와 업로드 압축파일은 롤백용으로 유지한다. 과거 미사용 릴리스·업로드 정리 이력과 구분한다.
 - HTTP 페이지 전송은 암호화되지 않는다. 명세에 HTTPS가 필수라는 뜻으로 설명하지 않는다.
 
-## 남은 과제 작업
+## 사용자 최종 제출 작업
 
-1. 실제 휴대폰·태블릿에서 같은 계정 연동과 화면 확인. 자동화 viewport 검사는 실제 장치 검사가 아니다.
-2. 준비한 채점 계정의 로그인 정보를 비공개 로컬 파일에서 확인해 LMS에 전달하고 채점 기간 동안 유지한다.
-3. 최종 제출에 사용할 커밋 SHA를 확정하고 GitHub의 해당 커밋 Actions 결과·교수 열람 권한을 확인한다. 이번 저장소 최신화의 변경은 PR #3에서 추적한다.
-4. 영상 열람 권한, 이름·학번·팀 구성, 제출 SHA와 영상 링크 확정. GitHub는 사용자 요청으로 공개 전환해 비로그인 열람을 확인했다.
-5. 최신 PDF·ZIP 초안을 실제 제출 정보로 확정하고 시연 영상을 준비한 뒤 LMS 제출. 구버전 PDF·에뮬레이터 시연·ZIP은 사용자 직접 실행으로 삭제 완료했다. 새 초안은 이름·학번·팀 구성을 요청대로 미입력으로 두며, ZIP의 생성 시점·기준 커밋·작업 폴더 변경 여부는 내부 manifest에서 확인한다.
+1. 최종 main SHA·공개 영상 링크·PDF를 생성된 LMS 입력문에서 확인하고 LMS에 입력한다.
+2. 비공개 채점 계정 정보를 LMS에만 전달하고 서비스와 계정을 채점 기간 동안 유지한다.
+3. 이름·학번·팀 구성은 사용자 요청으로 미표기한다. 실제 LMS 제출 버튼은 사용자가 직접 확인해 실행한다.
 
-원래 명세의 기능별 순차 검토 전에 전체 구현이 진행된 사실은 사후 검토로 바뀌지 않는다. 보고서에서 그 순서를 준수했다고 주장하지 않는다.
+수동 휴대폰·태블릿 검사는 하지 않은 한계이며 자동화 viewport 검사와 구분한다. 원래 기능별 순차 검토 전에 전체 구현이 진행된 사실은 사후 검토로 바뀌지 않는다.
 
 ## 기존 원격 리소스
 
 - GitHub 공개 저장소: https://github.com/studentnoname/galpi-weekly-workspace
-- 구현 브랜치: `feature/complete-workspace`, [PR #3](https://github.com/studentnoname/galpi-weekly-workspace/pull/3), 기본 브랜치: `main`. 반영·검사 상태는 PR과 Actions의 해당 커밋 기록을 따른다.
+- 최종 제출 브랜치: `main`, 구현 이력: `feature/complete-workspace`, [PR #3](https://github.com/studentnoname/galpi-weekly-workspace/pull/3), 기본 브랜치: `main`. 반영·검사 상태는 PR과 Actions의 해당 커밋 기록을 따른다.
 - Firebase: `galpi-weekly-20261116`, 실제 Rules 배포 유지.
 
 로컬 실행·에뮬레이터는 README의 기존 명령을 따른다. SSH 개인키·환경 파일은 Git과 배포 업로드에서 제외한다.
 
-## 현재 제출 초안
+## 현재 제출 자료
 
-- `output/pdf/galpi-report.pdf`: 최신 검사·실제 Claude 사후 검토·JCloud 연결 근거를 반영한 초안. 페이지 수·해시·최종 렌더링 확인 기록은 `output/test-results/report.json`을 따른다.
-- `output/submission/galpi-submission.zip`: 현재 소스·배포 빌드·보고서·화면·검증 JSON의 로컬 사본. 삭제된 파일은 소스 목록에서도 제외한다. manifest의 `sourceCommit`과 `workingTreeDirty`로 생성 당시 상태를 표시한다. 제출자 정보·영상·실제 장치 확인이 남아 있어 `draft`로 유지한다.
-- 이름·학번·팀 구성은 사용자 요청대로 미입력이다. 실제 장치·로그인 정보의 LMS 전달·영상·최종 LMS 제출은 위 남은 과제 목록대로 확인해야 한다.
-- 이번 PDF 검사를 위해 새로 생성한 `tmp/pdfs`의 렌더링 이미지는 삭제 시도가 실행 도구의 `blocked by policy`로 차단되어 남아 있다. 기존 생성물 60개의 사용자 삭제 완료와 별개이며 ZIP에는 포함하지 않았다. 상세 거절 사유는 제공되지 않았고 다른 도구로 우회 삭제하지 않았다.
+- `output/pdf/galpi-report.pdf`: 실제 검사·Claude 검토·JCloud 실행·실제 기여·패턴 관계도와 검사명을 반영한 보고서. 이름·학번·팀 구성만 미표기한다. 페이지 수·해시·시각 검증은 `output/test-results/report.json`을 따른다.
+- `output/submission/galpi-submission.zip`: 최종 main 소스·빌드·보고서·영상·검증 JSON. manifest의 sourceCommit·workingTreeDirty와 개별 검증 JSON으로 생성 당시 상태를 확인한다. LMS에 실제 제출했다는 뜻은 아니다.
+- `docs/demo/galpi-jcloud-demo.mp4`: 실제 JCloud 앱의 1분 59.88초 자막 영상. 시연용 임시 계정과 데이터 정리 완료. 공개 main에 포함해 비로그인 열람·다운로드를 제공한다.
+- 채점용 로그인 정보는 `output/private/grading-login.json`에만 보관하며 Git·ZIP에는 포함하지 않는다.
+- PDF 검사 렌더링과 Python 캐시 일부는 이전 삭제 시도가 자동 안전 검토의 blocked by policy로 차단돼 로컬에 남아 있다. 우회 삭제하지 않았으며 제출 ZIP에서 제외한다.
 
 ## 사용하지 않는 파일 정리
 
@@ -66,3 +65,8 @@ Google 로그인(앱·설정 모드·관련 검사), HTTP 전면 로그인 차�
 320px 달력의 39.4px 너비를 수정해 44×46px를 확보했다. 추가 axe 검사에서 보이는 날짜 숫자와 접근성 이름의 불일치를 발견해 수정했다. 클래식 스크롤바를 켠 320×480에서 배경 스크롤 잠금과 달력 세로 스크롤을 검증했고, E2E는 7개 화면 크기의 버튼 크기·넘침·배치·접근성과 이력 여백을 확인한다. 실제 Claude 추가 검토의 중간 지적은 수정 후 최종 pass이며 원래 JSON은 보존한다.
 
 Git 과거 객체 146개를 검사한 뒤 사용자 요청으로 저장소를 공개 전환했고 익명 조회 HTTP 200을 확인했다. 채점 계정 로그인 정보는 현재 Windows 사용자만 접근하는 output/private/grading-login.json에 보관하며 Git·제출 ZIP에는 포함하지 않는다. JCloud 확장 38단계와 외부 로그인 화면 16개가 통과했다.
+
+
+## 2026.12.15 사용자 최종 검토 반영
+
+실제 JCloud 시연 MP4(1분 59.88초·한국어 자막·무음)를 docs/demo에 준비했다. 본인 정보 세 항목은 요청대로 미표기한다. 보고서의 초안 표현·마감일·오래된 외부 로그인 상태·반복된 실기기 미완료 열을 정리하고, 실제 사용자 기여와 AI 코드 작성, 패턴 관계·실제 검사명, 배포 구성·보관 이유·화면 컨테이너 한계를 반영했다. 원래 순차 개발 절차는 소급해서 충족했다고 기재하지 않는다. main 병합·Actions·공개 영상 링크와 최종 PDF·ZIP 확인 결과는 output/test-results의 최신 JSON을 따른다. LMS 제출 버튼과 채점 계정 정보의 비공개 전달은 사용자가 확인한다.

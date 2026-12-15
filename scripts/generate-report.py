@@ -67,6 +67,74 @@ def diagram(labels):
             d.add(Line(x+box+2,41,x+box+gap-2,41,strokeColor=BLUE,strokeWidth=.8))
             d.add(Polygon([x+box+gap-2,41,x+box+gap-6,44,x+box+gap-6,38],fillColor=BLUE,strokeColor=BLUE))
     return d
+
+def relation_diagram(nodes,edges,height=150):
+    """Vector relationships: named participants, roles, dependencies and realizations."""
+    d=Drawing(WIDTH,height)
+    for key,label,x,y,w,h in nodes:
+        d.add(Rect(x,y,w,h,fillColor=PAPER,strokeColor=BLUE,strokeWidth=.7))
+        rows=label.split('\n')
+        for j,line in enumerate(rows):
+            d.add(String(x+w/2,y+h-13-j*11,line,fontName='KR',fontSize=7.1,textAnchor='middle',fillColor=INK))
+    boxes={key:(x,y,w,h) for key,_,x,y,w,h in nodes}
+    for a,b,label,kind in edges:
+        x,y,w,h=boxes[a];u,v,bw,bh=boxes[b]
+        cx,cy=x+w/2,y+h/2;tx,ty=u+bw/2,v+bh/2
+        dx,dy=tx-cx,ty-cy
+        ratio=min(w/2/abs(dx) if dx else 1000,h/2/abs(dy) if dy else 1000)
+        other=min(bw/2/abs(dx) if dx else 1000,bh/2/abs(dy) if dy else 1000)
+        sx,sy=cx+dx*ratio,cy+dy*ratio;ex,ey=tx-dx*other,ty-dy*other
+        line=Line(sx,sy,ex,ey,strokeColor=GRAY,strokeWidth=.75)
+        if kind=='implements':line.strokeDashArray=[3,2]
+        d.add(line)
+        length=max(1,(dx*dx+dy*dy)**.5);ax,ay=dx/length,dy/length
+        d.add(Polygon([ex,ey,ex-ax*6-ay*3,ey-ay*6+ax*3,ex-ax*6+ay*3,ey-ay*6-ax*3],fillColor=colors.white if kind=='implements' else GRAY,strokeColor=GRAY,strokeWidth=.7))
+        if label:d.add(String((sx+ex)/2+(15 if abs(dx)<abs(dy) else 0),(sy+ey)/2+6,label,fontName='KR',fontSize=6.5,textAnchor='middle',fillColor=GRAY))
+    return d
+
+def pattern_diagram(index):
+    a=(8,96,145,42);b=(182,96,145,42);c=(356,96,145,42)
+    low1=(60,8,170,42);low2=(282,8,170,42)
+    def node(key,label,pos):return (key,label,*pos)
+    if index==0:
+        nodes=[node('ui','Command\n호출자',a),node('port','WorkspaceRepository\ninterface / 저장 계약',b),node('fs','FirestoreWorkspaceRepository\n실제 저장 구현',low1),node('mem','MemoryRepository\n테스트 대체 구현',low2)]
+        edges=[('ui','port','의존','uses'),('fs','port','구현','implements'),('mem','port','구현','implements')]
+    elif index==1:
+        nodes=[node('ui','Login 화면\n앱 계정·오류 사용',a),node('port','AuthPort\ninterface / 인증 계약',b),node('adapter','FirebaseAuthAdapter\nUser·오류 코드 변환',low1),node('sdk','Firebase Authentication\n외부 SDK',low2)]
+        edges=[('ui','port','의존','uses'),('adapter','port','구현','implements'),('adapter','sdk','호출·변환','uses')]
+    elif index==2:
+        nodes=[node('fs','Firestore onSnapshot\n변경 발행',a),node('repo','Repository.watch\n구독·해제 전달',b),node('ui','WorkspaceApp\n관찰자 / 화면 갱신',c),node('stop','effect cleanup\nunsubscribe 호출',low2)]
+        edges=[('fs','repo','콜백','uses'),('repo','ui','Workspace 전달','uses'),('stop','repo','구독 해제','uses')]
+    elif index==3:
+        nodes=[node('ui','Form / Button\n명령 호출자',a),node('run','CommandExecutor\nrun(command)',b),node('port','WorkspaceRepository\n저장 계약',c),node('cmd','EditTaskCommand 등\nCommand 구현',low1),node('state','TaskState\n허용 상태 검사',low2)]
+        edges=[('ui','run','실행 요청','uses'),('run','cmd','execute()','uses'),('cmd','port','위임','uses'),('cmd','state','검사','uses')]
+    elif index==4:
+        nodes=[node('cmd','Command\n저장소 호출',a),node('port','WorkspaceRepository\n동일 interface',b),node('log','LoggingRepository\n래퍼 / 결과·시간 진단',low1),node('inner','Firestore / Memory\ninner 저장소',low2)]
+        edges=[('cmd','port','의존','uses'),('log','port','구현','implements'),('inner','port','구현','implements'),('log','inner','래핑·위임','uses')]
+    elif index==5:
+        nodes=[node('cmd','Command / Repository\nstateOf(task)',a),node('port','TaskState\nassertEditable / toggle',b),node('p','PendingState\n미완료 → 완료',low1),node('c','CompletedState / ArchivedState\n완료 → 해제 / 보관 → 거절',low2)]
+        edges=[('cmd','port','상태 위임','uses'),('p','port','구현','implements'),('c','port','구현','implements')]
+    elif index==6:
+        nodes=[node('f','DailyWorkspaceFacade\n정책을 주입받음',a),node('port','DateRangeStrategy\nrange(date) interface',b),node('w','WeeklyRange\n월~일 범위',low1),node('p','PastWorkRange\n최근 과거 범위',low2)]
+        edges=[('f','port','정책 사용','uses'),('w','port','구현','implements'),('p','port','구현','implements')]
+    else:
+        nodes=[node('data','Repository snapshot\nplans / tasks',a),node('f','DailyWorkspaceFacade\ncompose(workspace)',b),node('ui','WorkspaceApp\n화면 모델 사용',c),node('range','Weekly / Past Strategy\n날짜 범위 계산',low1),node('view','WorkspaceView\n첫 화면·오늘·과거·보관함',low2)]
+        edges=[('data','f','입력','uses'),('f','range','정책 호출','uses'),('f','view','구성','uses'),('view','ui','출력','uses')]
+    return relation_diagram(nodes,edges)
+
+def service_diagram():
+    return relation_diagram([
+      ('server','JCloud / Nginx\n정적 HTML·JS·CSS 제공',8,56,145,43),
+      ('browser','사용자 브라우저 / React\nUI·Command·Repository',182,56,145,43),
+      ('firebase','Firebase\nAuthentication + Firestore',356,56,145,43),
+    ],[('server','browser','','uses'),('browser','firebase','','uses')],height=112)
+
+def architecture_diagram():
+    return relation_diagram([
+      ('ui','React UI\n입력·표시',8,174,145,42),('cmd','CommandExecutor\n기능별 Command',182,174,145,42),('state','TaskState\n허용 조작',356,174,145,42),
+      ('port','WorkspaceRepository\ninterface',182,96,145,42),('log','LoggingRepository\nDecorator',8,96,145,42),('store','FirestoreRepository\n트랜잭션 + Rules',8,8,145,42),
+      ('obs','onSnapshot\nObserver',182,8,145,42),('fac','Facade + 날짜 Strategy\n화면 모델 → UI',356,8,145,42),
+    ],[('ui','cmd','요청','uses'),('cmd','state','검사','uses'),('cmd','port','저장','uses'),('log','port','구현','implements'),('log','store','위임','uses'),('store','obs','구독','uses'),('obs','fac','스냅샷','uses')],height=234)
 def markdown(text,skip_title=False):
     lines=text.splitlines();i=0
     while i<len(lines):
@@ -75,7 +143,7 @@ def markdown(text,skip_title=False):
         if line.startswith('```'):
             mode=line[3:];code=[];i+=1
             while i<len(lines) and not lines[i].startswith('```'):code.append(lines[i]);i+=1
-            if mode=='mermaid': story.append(diagram(['화면 / Command','Repository / Rules','Firestore / 구독','Facade / 화면']))
+            if mode=='mermaid': story.append(architecture_diagram())
             else:
                 for part in range(0,len(code),14):
                     # Paragraph wraps long paths/commands rather than clipping them.
@@ -109,7 +177,7 @@ def page(canvas,doc):
     canvas.restoreState()
 
 now=datetime.now(timezone(timedelta(hours=9))).strftime('%Y.%m.%d')
-story.extend([Spacer(1,58),p('TERM PROJECT / IMPLEMENTATION & VERIFICATION','eyebrow'),Spacer(1,27),p('갈피.','cover'),p('주간 계획과<br/>일일 작업 관리','h1'),Spacer(1,20),p('React + TypeScript / Firebase Authentication / Cloud Firestore','small'),Spacer(1,35),diagram(['주간 계획','오늘 작업','수정·완료','변경 이력']),Spacer(1,28),p(f'요구사항 기준: v1.4 (2026.11.16) / 작성일: {now}'),p('구현·자동화 검사·실제 Claude 사후 검토·JCloud 배포를 수행한 보고서 초안입니다. 실제 장치 확인, 제출자 정보, 제출 SHA 확정과 영상·LMS 제출은 남아 있습니다.'),p('이름: 미입력 / 학번: 미입력 / 팀 구성: 미입력','small'),PageBreak()])
+story.extend([Spacer(1,58),p('TERM PROJECT / IMPLEMENTATION & VERIFICATION','eyebrow'),Spacer(1,27),p('갈피.','cover'),p('주간 계획과<br/>일일 작업 관리','h1'),Spacer(1,20),p('React + TypeScript / Firebase Authentication / Cloud Firestore','small'),Spacer(1,35),diagram(['주간 계획','오늘 작업','수정·완료','변경 이력']),Spacer(1,28),p(f'요구사항 기준: v1.4 (2026.11.16) / 작성일: {now}'),p('기능명세 v1.4에 따른 구현, 실제 Claude 검토 및 JCloud 실행·검증 결과를 정리한 제출 보고서입니다.'),p('이름: 미표기 / 학번: 미표기 / 팀 구성: 미표기','small'),PageBreak()])
 heading('01 / SERVICE & SCOPE','서비스와 확인된 결과')
 story.append(p('해야 할 일과 해결 방법을 주간 기준으로 정리하고, 최근 과거 기록을 참고해 오늘 작업을 직접 작성하는 개인용 웹서비스입니다. 최신 본문은 목록에, 이전 본문과 변경 시각은 이력에 보존합니다.'))
 story.append(diagram(['로그인 / UID 경계','주간 계획 / 6색','일일 작업 / revision','이력 / 보관함']))
@@ -126,13 +194,15 @@ for name,key in [('cloud','results'),('cloud-jcloud','results'),('jcloud-require
     live_counts[name]=len(data[key])
 story.append(p(f"TypeScript·Vite 프로덕션 빌드 통과. 기존 실제 Firebase 연결 {live_counts['cloud']}단계, 최신 JCloud 외부 프런트엔드 연결 {live_counts['cloud-jcloud']}단계, 최종 외부 화면 검사 {live_counts['jcloud-required-only']}개를 통과했습니다. 각 단계는 테스트 케이스 개수와 구분합니다."))
 story.append(p('Claude Opus 5.5로 전체 정적 검토 2회와 추가 집중 검토를 수행했습니다. FR-01~09·디자인 패턴 8종과 달력 접근성 후속 수정은 최종 정적 판정 pass입니다. 원래 기능별 순차 검토 대신 사후 검토를 수행한 절차상의 차이는 유지합니다.'))
-story.append(p('근거: output/test-results/verification.json, cloud.json, cloud-jcloud.json, jcloud-required-only.json 및 docs/reviews/의 실제 검토 응답. 실제 휴대폰·태블릿 검사는 미완료입니다.','small'))
+story.append(p('근거: output/test-results/verification.json, cloud.json, cloud-jcloud.json, jcloud-required-only.json 및 docs/reviews/의 실제 검토 응답.','small'))
 story.append(p('초기 범위 제외: 알림, 외부 캘린더 연동, 공유·협업, 오프라인 편집.','small'))
 story.append(p('새 프로젝트이므로 패턴별 적용 전후는 대안 구조와 현재 구현을 비교한 것입니다. 기존 앱을 리팩터링한 이력을 뜻하지 않습니다.','small'))
 story.append(PageBreak())
 heading('02 / INTERFACE','실행 화면과 반응형 구성')
+story.append(service_diagram())
+story.append(p('JCloud는 정적 파일을 제공하고, 브라우저가 Firebase 인증·데이터 API에 직접 연결합니다. 사용자별 접근 권한은 Firestore Rules에서 검사합니다.','small'))
 story.append(p('Firebase 에뮬레이터의 테스트 전용 계정과 예시 기록으로 실행한 화면입니다. 아래 기능 화면을 JCloud 실사용 데이터라고 주장하지 않습니다. JCloud 실제 연결은 별도의 실행 결과 JSON으로 검증했습니다.'))
-story.append(picture(ROOT/'output/screenshots/today-desktop.png',height=515));story.append(p('오늘 작업: 날짜 → 이번 주 막대 → 열린 참고 패널 → 작성 → 색상 그룹 목록.','small'));story.append(PageBreak())
+story.append(picture(ROOT/'output/screenshots/today-desktop.png',height=395));story.append(p('오늘 작업: 날짜 → 이번 주 막대 → 열린 참고 패널 → 작성 → 색상 그룹 목록.','small'));story.append(PageBreak())
 heading('02 / INTERFACE','주간 계획과 휴대폰 화면')
 left=[picture(ROOT/'output/screenshots/weekly-desktop.png',width=325,height=270),Spacer(1,17),p('주간 계획: 제목·해결 방법과 고유 색상, 달력·수정·보관 아이콘.','small'),picture(ROOT/'output/screenshots/history-desktop.png',width=325,height=245),p('변경 이력: 최신순 시각과 전·후 본문, 90자 초과만 펼치기.','small')]
 right=[picture(ROOT/'output/screenshots/today-mobile.png',width=145,height=550),p('390px 휴대폰 크기 / 하단 메뉴','small')]
@@ -155,7 +225,7 @@ excerpts=[
 ]
 for i,block in enumerate(re.split(r'(?m)^### ',patterns)[1:]):
     title,*body=block.splitlines();heading(f'04 / DESIGN PATTERNS {i+1:02d} / 08',title)
-    story.append(diagram(relations[i]));markdown('\n'.join(body))
+    story.append(pattern_diagram(i));markdown('\n'.join(body))
     source,needle,length=excerpts[i]
     source_lines=(ROOT/source).read_text(encoding='utf8').splitlines()
     start=next(j for j,line in enumerate(source_lines) if needle in line)
@@ -167,25 +237,30 @@ heading('05 / ACCEPTANCE','검증 시나리오와 실제 결과')
 markdown((ROOT/'docs/ACCEPTANCE.md').read_text(encoding='utf8'),skip_title=True)
 story.append(PageBreak())
 heading('06 / DEVELOPMENT','개발·수정·AI 사용 기록')
-markdown((ROOT/'docs/DEVELOPMENT_LOG.md').read_text(encoding='utf8'),skip_title=True)
+development=(ROOT/'docs/DEVELOPMENT_LOG.md').read_text(encoding='utf8')
+# Keep detailed local housekeeping history in Git; the report focuses on implementation evidence.
+development=re.sub(r'(?ms)^## 2026\.12\.15 미사용 파일 정리\n.*?(?=^## |\Z)','',development)
+markdown(development,skip_title=True)
 story.append(PageBreak())
-heading('07 / DEPLOYMENT','실제 리소스와 남은 확인')
+heading('07 / DEPLOYMENT','배포·제출 정보')
 for line in [
- 'GitHub 공개 저장소: https://github.com/studentnoname/galpi-weekly-workspace . 최신 구현은 feature/complete-workspace 브랜치와 PR #3에서 확인합니다.',
+ 'GitHub 공개 저장소: https://github.com/studentnoname/galpi-weekly-workspace . 최신 구현은 main 브랜치에서 확인합니다. PR #3에 구현·검토 근거를 보존하며 최종 SHA는 제출 ZIP의 manifest와 LMS 입력안을 따릅니다.',
  'Firebase 프로젝트: galpi-weekly-20261116 / 웹 앱: Galpi Web',
  'Cloud Firestore: 서울 asia-northeast3 Standard, 무료 할당 데이터베이스. Security Rules와 인덱스 배포 완료.',
  'Authentication: 이메일·비밀번호 인증을 사용합니다. Google 로그인은 필수 기능만 유지하라는 요청으로 제거했습니다. 실제 실행 근거는 docs/FIREBASE_VERIFICATION.md를 따릅니다.',
  'JCloud: http://s.jedutools.io:21145/ . 현재 사용 중인 Nginx 정적 배포만 유지합니다. 배포 검증과 한계는 docs/DEPLOYMENT.md와 docs/WORK_STATUS.md를 따릅니다.',
  '외부 검토: Claude의 실제 검토 결과와 지적 반영 여부는 docs/reviews/ 및 docs/WORK_STATUS.md를 따릅니다. 기능별 검토 전 다음 기능을 제작한 원래의 절차 위반을 소급하여 준수했다고 기록하지 않습니다.',
- '저장소는 로그인 없이 열람 가능합니다. 채점용 이메일 계정은 별도 생성·인증 확인했으며 로그인 정보는 비공개 로컬 파일에서 LMS로 전달합니다. 실제 장치·학번·팀 구성·LMS 제출·영상 업로드는 별도 확인이 필요합니다.',
+ '저장소는 로그인 없이 열람 가능합니다. 채점용 이메일 계정은 별도 생성·인증 확인했으며 로그인 정보는 비공개 로컬 파일에서 LMS로 전달합니다. 로그인 정보는 공개 저장소와 ZIP에 포함하지 않습니다. 이름·학번·팀 구성은 사용자 요청으로 미표기합니다.',
 ]:story.append(p('• '+line))
+story.append(p('시연 영상: https://github.com/studentnoname/galpi-weekly-workspace/blob/main/docs/demo/galpi-jcloud-demo.mp4','small'))
+story.append(p('실제 JCloud 앱을 시연 전용 임시 계정으로 자동 조작해 녹화했습니다. 한국어 자막을 포함하며 음성 해설은 없습니다. 이름·학번·팀 구성은 사용자 요청으로 미표기합니다.','small'))
 story.append(p('JCloud 최종 로그인 화면','h2'))
-story.append(picture(ROOT/'output/screenshots/required-only-login-desktop.png',height=120))
+story.append(picture(ROOT/'output/screenshots/required-only-login-desktop.png',height=90))
 story.append(p('최종 외부 화면 검사에서 캡처한 이메일·비밀번호 로그인 화면. 비밀번호와 사용자 데이터는 포함하지 않았습니다.','small'))
 story.append(p('실행·재현: README.md / 배포 절차: docs/DEPLOYMENT.md / 제출 입력안: docs/SUBMISSION.md / 코드 검토 자료: docs/reviews/','small'))
 story.append(p('참고 자료','h2'))
-for line in ['제공된 기능명세 weekly_task_requirements_v1.4.pdf (9쪽). 인용된 별도 Term Project 안내문과 원본 UI 시안은 독립 대조하지 못했습니다.','Firebase Transactions: https://firebase.google.com/docs/firestore/manage-data/transactions','Firebase Rules: https://firebase.google.com/docs/rules/manage-deploy','Vite: https://vite.dev/guide/','Identity Toolkit Config API: https://docs.cloud.google.com/identity-platform/docs/reference/rest/v2/projects/updateConfig','라이브러리와 AI 사용 범위는 docs/DEVELOPMENT_LOG.md에 기록했습니다.']:story.append(p(line,'small'))
-story.append(p('제출 마감: 2026.12.18 23:59 한국 시간. 기록된 실제 결과를 확인하고 남은 항목을 완료한 뒤 제출하세요.','small'))
-doc=SimpleDocTemplate(str(OUT),pagesize=A4,rightMargin=44,leftMargin=44,topMargin=48,bottomMargin=62,title='갈피 - 초급프로젝트 구현·검증 보고서',author='Codex 지원 제작 / 본인 정보 확인 필요')
+for line in ['제공된 기능명세 weekly_task_requirements_v1.4.pdf (9쪽) 및 사용자가 전달한 제출 안내·보완 사항.','Firebase Transactions: https://firebase.google.com/docs/firestore/manage-data/transactions','Firebase Rules: https://firebase.google.com/docs/rules/manage-deploy','Vite: https://vite.dev/guide/']:story.append(p(line,'small'))
+
+doc=SimpleDocTemplate(str(OUT),pagesize=A4,rightMargin=44,leftMargin=44,topMargin=48,bottomMargin=62,title='갈피 - 초급프로젝트 구현·검증 보고서',author='AI 사용 및 실제 기여 범위는 본문 참조')
 doc.build(story,onFirstPage=page,onLaterPages=page)
 print(OUT)

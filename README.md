@@ -4,6 +4,8 @@
 
 배포된 웹: http://s.jedutools.io:21145/ (이메일·비밀번호 로그인).
 
+[실제 JCloud 시연 영상 · 약 2분](docs/demo/galpi-jcloud-demo.mp4) / [구조와 패턴](docs/ARCHITECTURE.md) / [코드 설명 노트](docs/ORAL_DEFENSE.md). 최신 제출 구현은 main 브랜치를 기준으로 합니다.
+
 ## 빠른 로컬 실행
 
 필요 환경: Node.js 24, npm, Java 21 이상. Windows에서 이번 작업에 설치한 Java는 `%LOCALAPPDATA%/CodexTools/jdk21`이며 실행 래퍼가 자동으로 찾습니다. 다른 환경에서는 Java를 설치하고 JAVA_HOME 또는 PATH를 설정하세요.
@@ -65,8 +67,8 @@ GitHub Actions는 Node 24·Java 21로 빌드·단위·Rules·E2E를 수행하고
 
 GitHub: https://github.com/studentnoname/galpi-weekly-workspace
 
-공개 저장소이며 최신 구현은 `feature/complete-workspace` 브랜치와 PR #3에 있습니다. 기본 `main`은 초기 기반이므로 제출·재현 시 구현 브랜치와 커밋 SHA를 지정하세요.
+공개 저장소의 `main`이 최신 제출 구현입니다. PR #3과 `feature/complete-workspace`에는 구현·검토 이력이 남아 있습니다. 최종 제출 SHA는 ZIP의 manifest와 LMS 입력문에 기록합니다.
 
 Firebase: `galpi-weekly-20261116`, 웹 앱과 서울 Firestore 생성. 실서비스 진행 상태는 [배포 안내](docs/DEPLOYMENT.md)에 기록합니다.
 
-과제 필수 기능과 이메일·비밀번호 로그인만 제공합니다. Google 로그인, HTTP 로그인 차단, 로그인 홍보 문구, 사용하지 않는 Docker 배포 파일은 제거했습니다. 실제 Claude Opus 5.5 검토·수정과 JCloud 외부 로그인·저장·권한·충돌·오프라인 재시도·보관·달력 38단계 검증을 수행했습니다. 320px 달력은 스크롤바가 있는 짧은 화면에서도 44px 누름 영역을 확보합니다. 채점용 계정은 준비했으며 로그인 정보는 비공개 로컬 파일에서 LMS로만 전달합니다. 실제 장치 검사·시연 영상·제출자 정보·최종 LMS 제출은 남아 있습니다. HTTPS는 명세에 필수로 지정돼 있지 않으며, 현재 HTTP 주소는 페이지 전송이 암호화되지 않는 한계가 있습니다. 본 소스와 문서는 Codex의 지원으로 제작했으며 본인의 실제 검토·기여를 제출 보고서에 추가해야 합니다.
+과제 필수 기능과 이메일·비밀번호 로그인만 제공합니다. Google 로그인, HTTP 로그인 차단, 로그인 홍보 문구, 사용하지 않는 Docker 배포 파일은 제거했습니다. 실제 Claude Opus 5.5 검토·수정과 JCloud 외부 로그인·저장·권한·충돌·오프라인 재시도·보관·달력 38단계 검증을 수행했습니다. 320px 달력은 스크롤바가 있는 짧은 화면에서도 44px 누름 영역을 확보합니다. 채점용 계정은 준비했으며 로그인 정보는 비공개 로컬 파일에서 LMS로만 전달합니다. 실제 JCloud 시연 영상은 공개 저장소의 docs/demo에 제공합니다. 실제 장치 수동 검사는 수행하지 않은 한계로 구분하며 이름·학번·팀 구성은 사용자 요청으로 미표기합니다. 최종 LMS 제출과 채점 계정 정보 전달은 사용자가 확인합니다. HTTPS는 명세에 필수로 지정돼 있지 않으며, 현재 HTTP 주소는 페이지 전송이 암호화되지 않는 한계가 있습니다. 코드 작성과 자동 실행은 Codex가 수행했으며, 사용자 본인의 실제 설정·인스턴스 생성·요구 범위·검토 판단은 보고서에서 구분합니다.
