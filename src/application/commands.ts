@@ -9,79 +9,123 @@ export class CommandExecutor {
     return command.execute();
   }
 }
-export class AddTaskCommand implements Command {
+/**
+ * Template Method: 모든 기능 명령의 실행 순서(상태 검사 → 입력 정리 → 저장)를 고정한다.
+ * execute()는 하위 클래스가 재정의하지 않는 템플릿 메서드이며, 각 명령은 필요한 단계만 구현한다.
+ * 검사 실패는 기존과 같이 동기 예외로 즉시 전달된다.
+ */
+export abstract class GuardedCommand<T> implements Command {
+  constructor(protected repo: WorkspaceRepository) {}
+  execute(): Promise<void> {
+    this.guard();
+    const input = this.normalize();
+    return this.perform(input);
+  }
+  /** Hook: 기본은 통과. 상태 제약이 있는 명령만 재정의한다. */
+  protected guard(): void {}
+  protected abstract normalize(): T;
+  protected abstract perform(input: T): Promise<void>;
+}
+/** 작업 명령 공통: 보관된 작업은 State 객체가 거절한다. */
+abstract class TaskCommand<T> extends GuardedCommand<T> {
   constructor(
-    private repo: WorkspaceRepository,
+    repo: WorkspaceRepository,
+    protected task: Task,
+  ) {
+    super(repo);
+  }
+  protected guard() {
+    stateOf(this.task).assertEditable();
+  }
+}
+export class AddTaskCommand extends GuardedCommand<TaskInput> {
+  constructor(
+    repo: WorkspaceRepository,
     private input: TaskInput,
-  ) {}
-  execute() {
-    return this.repo.addTask({ ...this.input, text: requiredText(this.input.text) });
+  ) {
+    super(repo);
+  }
+  protected normalize() {
+    return { ...this.input, text: requiredText(this.input.text) };
+  }
+  protected perform(input: TaskInput) {
+    return this.repo.addTask(input);
   }
 }
-export class EditTaskCommand implements Command {
+export class EditTaskCommand extends TaskCommand<string> {
   constructor(
-    private repo: WorkspaceRepository,
-    private task: Task,
+    repo: WorkspaceRepository,
+    task: Task,
     private text: string,
-  ) {}
-  execute() {
-    stateOf(this.task).assertEditable();
-    return this.repo.editTask(this.task, requiredText(this.text));
+  ) {
+    super(repo, task);
+  }
+  protected normalize() {
+    return requiredText(this.text);
+  }
+  protected perform(text: string) {
+    return this.repo.editTask(this.task, text);
   }
 }
-export class ToggleTaskCommand implements Command {
-  constructor(
-    private repo: WorkspaceRepository,
-    private task: Task,
-  ) {}
-  execute() {
-    stateOf(this.task).assertEditable();
+export class ToggleTaskCommand extends TaskCommand<void> {
+  protected normalize() {}
+  protected perform() {
     return this.repo.toggleTask(this.task);
   }
 }
-export class ArchiveTaskCommand implements Command {
-  constructor(
-    private repo: WorkspaceRepository,
-    private task: Task,
-  ) {}
-  execute() {
-    stateOf(this.task).assertEditable();
+export class ArchiveTaskCommand extends TaskCommand<void> {
+  protected normalize() {}
+  protected perform() {
     return this.repo.archiveTask(this.task);
   }
 }
-export class AddPlanCommand implements Command {
+type PlanText = Pick<PlanInput, 'title' | 'solution'>;
+function planText<T extends PlanText>(input: T): T {
+  return {
+    ...input,
+    title: requiredText(input.title, 120),
+    solution: requiredText(input.solution),
+  };
+}
+export class AddPlanCommand extends GuardedCommand<PlanInput> {
   constructor(
-    private repo: WorkspaceRepository,
+    repo: WorkspaceRepository,
     private input: PlanInput,
-  ) {}
-  execute() {
-    return this.repo.addPlan({
-      ...this.input,
-      title: requiredText(this.input.title, 120),
-      solution: requiredText(this.input.solution),
-    });
+  ) {
+    super(repo);
+  }
+  protected normalize() {
+    return planText(this.input);
+  }
+  protected perform(input: PlanInput) {
+    return this.repo.addPlan(input);
   }
 }
-export class EditPlanCommand implements Command {
+type PlanEdit = Pick<PlanInput, 'title' | 'solution' | 'colorKey'>;
+export class EditPlanCommand extends GuardedCommand<PlanEdit> {
   constructor(
-    private repo: WorkspaceRepository,
+    repo: WorkspaceRepository,
     private plan: WeeklyItem,
-    private input: Pick<PlanInput, 'title' | 'solution' | 'colorKey'>,
-  ) {}
-  execute() {
-    return this.repo.editPlan(this.plan, {
-      ...this.input,
-      title: requiredText(this.input.title, 120),
-      solution: requiredText(this.input.solution),
-    });
+    private input: PlanEdit,
+  ) {
+    super(repo);
+  }
+  protected normalize() {
+    return planText(this.input);
+  }
+  protected perform(input: PlanEdit) {
+    return this.repo.editPlan(this.plan, input);
   }
 }
-export class ArchivePlanCommand implements Command {
+export class ArchivePlanCommand extends GuardedCommand<void> {
   constructor(
-    private repo: WorkspaceRepository,
+    repo: WorkspaceRepository,
     private plan: WeeklyItem,
-  ) {}
-  execute() {
+  ) {
+    super(repo);
+  }
+  protected normalize() {}
+  protected perform() {
     return this.repo.archivePlan(this.plan);
   }
 }
