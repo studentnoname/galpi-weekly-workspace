@@ -49,11 +49,13 @@ export function Modal({
   children,
   onClose,
   color,
+  className = '',
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   color?: string;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef(
@@ -61,16 +63,19 @@ export function Modal({
   );
   useEffect(() => {
     const element = ref.current!;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     element.showModal();
     return () => {
       element.close();
+      document.body.style.overflow = previousOverflow;
       opener.current?.focus({ preventScroll: true });
     };
   }, []);
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={`modal ${className}`}
       aria-label={title}
       onCancel={onClose}
       onClick={(event) => {
@@ -230,7 +235,7 @@ export function CalendarPicker({
     setMonth(d.toISOString().slice(0, 7));
   };
   return (
-    <Modal title="주 선택" onClose={onClose}>
+    <Modal title="주 선택" className="calendar-modal" onClose={onClose}>
       <div className="calendar-heading">
         <IconButton icon={ChevronLeft} label="이전 달" onClick={() => shift(-1)} />
         <strong className="mono">{month.replace('-', '.')}</strong>
@@ -246,7 +251,7 @@ export function CalendarPicker({
           <button
             type="button"
             key={date}
-            aria-label={`${date} 주 선택`}
+            aria-label={`${Number(date.slice(8))} · ${date} 주 선택`}
             aria-pressed={date === selected}
             className={`${date.slice(0, 7) !== month ? 'muted' : ''} ${date === selected ? 'selected' : ''}`}
             onClick={() => {

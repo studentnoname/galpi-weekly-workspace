@@ -9,10 +9,10 @@
 | 이름 | 미입력 (사용자 요청) |
 | 학번 | 미입력 (사용자 요청) |
 | 팀원 | 미입력 (사용자 요청) |
-| GitHub | https://github.com/studentnoname/galpi-weekly-workspace |
+| GitHub | 공개 저장소의 최신 구현: https://github.com/studentnoname/galpi-weekly-workspace/tree/feature/complete-workspace . PR #3, 기본 main과 구분 |
 | 제출 SHA | 최종 업로드 뒤 `git rev-parse HEAD` 결과 기입 |
 | JCloud URL | http://s.jedutools.io:21145/ . 외부 이메일 로그인·저장·재접속 검증 통과. 실제 장치 확인은 별도 |
-| 로그인 | 실제 Firebase 테스트 계정은 LMS에만 제공 |
+| 로그인 | 채점용 이메일 계정 생성·Firebase 인증 확인. PC의 `output/private/grading-login.json`에서 확인해 LMS에만 제공. 파일은 Git·ZIP 제외 |
 | 영상 | JCloud 실제 앱의 1~3분 영상을 녹화하고 열람 가능한 링크 입력 |
 | PDF | 최신 검증 결과를 반영한 초안: `output/pdf/galpi-report.pdf`. 제출자 정보와 최종 제출 전 확인은 남음 |
 | 제출 ZIP | 현재 로컬 작업 사본: `output/submission/galpi-submission.zip`. 생성 시점·커밋·작업 폴더 변경 여부는 내부 manifest 확인, 최종 제출 SHA는 별도 확정 |
@@ -23,11 +23,13 @@
 - [x] 지정 Claude 사후 검토·지적 반영·실제 재검증 기록. 원래 기능별 순차 절차 미준수도 표시했다.
 - [x] JCloud 외부 URL·Firebase 실제 이메일 로그인과 저장 검증.
 - [ ] 실제 PC·휴대폰·태블릿 확인.
-- [ ] 교수 GitHub 열람 권한과 영상 링크 권한.
+- [x] GitHub 공개 전환 후 비로그인 열람 HTTP 200 확인. 교수 초대 없이 소스 조회 가능.
+- [ ] 시연 영상 링크 권한 확인.
 - [ ] 이름·학번·팀원·제출 SHA 일치.
 - [ ] 보고서의 미확인 항목을 실제 결과로 갱신.
 - [ ] AI 사용·외부 자료·본인 기여를 사실대로 기록.
-- [ ] 서비스와 테스트 계정을 채점 기간까지 유지.
+- [x] 채점용 이메일 계정과 비공개 로그인 정보 준비.
+- [ ] 로그인 정보를 LMS로 전달하고 서비스와 계정을 채점 기간까지 유지.
 - [ ] 2인 팀이면 같은 결과물을 각자 제출.
 
 ## 시연 구성 (약 2분)

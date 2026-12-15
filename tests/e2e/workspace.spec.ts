@@ -141,6 +141,7 @@ test('FR-02/07: six active colors, unavailable swatches, archive and color reuse
 test('FR-03/05 and AT-07: reference panels, 90-character folding and accessible layouts', async ({
   page,
 }) => {
+  test.setTimeout(90000);
   await login(page, 'student@example.com');
   await expect(page.locator('.task-text')).toHaveCount(4);
   await page.getByRole('button', { name: '최근 과거 작업', exact: true }).click();
@@ -162,8 +163,13 @@ test('FR-03/05 and AT-07: reference panels, 90-character folding and accessible 
   await page.getByRole('button', { name: '주간 계획', exact: true }).click();
   await capture(page, 'output/screenshots/weekly-desktop.png');
   for (const [width, height, name] of [
+    [320, 480, 'mobile-short'],
+    [320, 844, 'mobile-320'],
+    [351, 844, 'mobile-351'],
     [390, 844, 'mobile'],
+    [640, 844, 'mobile-640'],
     [820, 1180, 'tablet'],
+    [1280, 900, 'desktop'],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
@@ -179,7 +185,64 @@ test('FR-03/05 and AT-07: reference panels, 90-character folding and accessible 
       expect(await buttons.nth(i).getAttribute('title')).toBeTruthy();
     }
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await capture(page, `output/screenshots/today-${name}.png`, false);
+    if (['mobile-320', 'mobile', 'tablet'].includes(name))
+      await capture(page, `output/screenshots/today-${name}.png`, false);
+    await page.getByRole('button', { name: '주간 계획', exact: true }).click();
+    await page.getByRole('button', { name: '주 선택', exact: true }).click();
+    const calendar = page.getByRole('dialog', { name: '주 선택' });
+    await expect(calendar).toBeVisible();
+    const targets = await calendar.locator('.calendar-grid > button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { width, height } = button.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    expect(targets).toHaveLength(42);
+    for (const target of targets) {
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await calendar.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const bounds = await calendar.boundingBox();
+    if (width <= 640) {
+      expect(Math.abs(bounds!.y + bounds!.height - height)).toBeLessThanOrEqual(1);
+      expect(bounds!.width).toBe(width);
+    } else {
+      expect(Math.abs(bounds!.x + bounds!.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+      expect(bounds!.width).toBeLessThanOrEqual(680);
+    }
+    if (height === 480)
+      expect(
+        await calendar.evaluate((element) => element.scrollHeight > element.clientHeight),
+      ).toBe(true);
+    expect(
+      (await new AxeBuilder({ page }).include('.calendar-modal').analyze()).violations,
+    ).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(calendar).toHaveCount(0);
+    if (width === 320) {
+      await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
+      await page.locator('.task-text').filter({ hasText: 'Firebase 인증' }).click();
+      const history = page.getByRole('dialog', { name: '작업 이력' });
+      expect(
+        await history.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return [style.paddingLeft, style.paddingRight];
+        }),
+      ).toEqual(['22px', '22px']);
+      expect(await history.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      const historyBounds = await history.boundingBox();
+      expect(Math.abs(historyBounds!.y + historyBounds!.height - height)).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+      await expect(history).toHaveCount(0);
+    }
   }
   await page.getByRole('button', { name: '주간 계획', exact: true }).click();
   await page.getByRole('button', { name: '주 선택', exact: true }).focus();

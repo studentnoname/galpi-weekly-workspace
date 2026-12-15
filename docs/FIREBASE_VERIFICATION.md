@@ -46,3 +46,9 @@ npm run test:cloud
 기존 PDF·영상·제출 ZIP은 이번 결과를 포함하도록 다시 생성하지 않았다.
 
 참고: [Google 인증](https://firebase.google.com/docs/auth/web/google-signin), [이메일·비밀번호 인증](https://firebase.google.com/docs/auth/web/password-auth), [인증 설정 API](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v2/projects/updateConfig), [Firestore REST commit](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/commit).
+
+## 후속 JCloud 실패·충돌·보관 인수
+
+릴리스20261215T131404Z에서 확장38단계가 연속2회 통과했다. 실제 두 세션의 충돌·입력 보존·최신 기록 재편집, 오프라인 저장 실패와 복구 후 재시도, 계획 보관 후 연결 작업 유지, 작업 보관 후 이력4건·읽기 전용, 유효한 소유자 갱신의 보관 후 거절, 320/390/820/1280px 달력·axe를 확인했다. 검사용 두 계정과 관련 문서를 정리하고 부모 문서·남은 컬렉션도 확인했다. 결과는 output/test-results/cloud-jcloud.json이다.
+
+채점용 이메일 계정은 폐기용 검증 계정과 별도로 유지한다. 정보는 output/private/grading-login.json에서 확인해 LMS에만 전달하고 공개 저장소·ZIP에는 포함하지 않는다. 실제 장치 확인은 이 브라우저 검사와 구분한다.

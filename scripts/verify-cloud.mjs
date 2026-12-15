@@ -3,10 +3,11 @@
  * Only documents belonging to users created by this process may be cleaned up.
  */
 import { randomUUID, randomBytes } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { preview } from 'vite';
+import { loadEnv, preview } from 'vite';
 import { chromium, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { getGlobalDefaultAccount, getAccessToken } from 'firebase-tools/lib/auth.js';
 
 const project = 'galpi-weekly-20261116';
@@ -15,12 +16,7 @@ if (process.argv[2] !== '--project' || process.argv[3] !== project)
 const jcloud = process.argv[4] === '--jcloud';
 if (process.argv.length > (jcloud ? 5 : 4)) throw new Error('Unexpected verification argument.');
 const frontendUrl = jcloud ? 'http://s.jedutools.io:21145/' : 'http://127.0.0.1:4173/';
-const settings = Object.fromEntries(
-  (await readFile('.env.production.local', 'utf8'))
-    .split(/\r?\n/)
-    .filter((line) => line && !line.startsWith('#'))
-    .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1).trim()]),
-);
+const settings = loadEnv('production', process.cwd(), 'VITE_');
 if (settings.VITE_FIREBASE_PROJECT_ID !== project || settings.VITE_USE_EMULATORS !== 'false')
   throw new Error('Production settings do not match the approved project.');
 const account = getGlobalDefaultAccount();
@@ -141,7 +137,21 @@ async function cleanup(fixture) {
       check(response.status === 404);
     }
   }
-  await authRequest('delete', { idToken: fixture.token });
+  const parent = await request(`${apiRoot}/${prefix}`, { headers: adminHeaders });
+  check(parent.status === 404);
+  const remaining = await request(`${apiRoot}/${prefix}:listCollectionIds`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ pageSize: 100 }),
+  });
+  check(remaining.ok && !((await remaining.json()).collectionIds ?? []).length);
+  const fresh = await authRequest('signInWithPassword', {
+    email: fixture.email,
+    password: fixture.password,
+    returnSecureToken: true,
+  });
+  check(fresh.localId === fixture.uid);
+  await authRequest('delete', { idToken: fresh.idToken });
 }
 
 try {
@@ -153,7 +163,7 @@ try {
   await step(jcloud ? 'JCloud external frontend' : 'production preview', async () => {
     if (!jcloud)
       server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } });
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
   });
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -329,10 +339,182 @@ try {
     check(saved.ok);
     check((await saved.json()).fields.status.stringValue === 'pending');
   });
-} catch {
+  let liveContext, peerContext, live, peer;
+  await step('concurrent same-account sessions ready', async () => {
+    await context.close();
+    liveContext = await browser.newContext();
+    peerContext = await browser.newContext();
+    live = await liveContext.newPage();
+    peer = await peerContext.newPage();
+    await login(live, a);
+    await ready(live);
+    await login(peer, a);
+    await ready(peer);
+    for (const current of [live, peer])
+      await current.getByRole('button', { name: '오늘 작업', exact: true }).click();
+  });
+  await step('empty input validation on deployed UI', async () => {
+    await live.getByRole('button', { name: '오늘 작업 추가', exact: true }).click();
+    await expect(live.getByRole('alert')).toContainText('내용을 입력해 주세요');
+    await expect(live.getByRole('textbox', { name: '오늘 작업 내용' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    await expect(live.getByRole('button', { name: '다시 시도', exact: true })).toHaveCount(0);
+    await live.getByRole('button', { name: '주간 계획', exact: true }).click();
+    await live.getByRole('button', { name: '오늘 작업', exact: true }).click();
+  });
+  const mine = '충돌해도 보존할 입력';
+  const theirs = '다른 세션에서 먼저 저장한 작업';
+  const merged = '최신 기록 확인 후 다시 저장한 작업';
+  const retried = '오프라인 실패 후 재시도로 저장한 작업';
+  await step('first live session keeps a draft while editing', async () => {
+    await live.getByRole('button', { name: `${edited} 수정`, exact: true }).click();
+    await live.getByRole('textbox', { name: '작업 수정 내용' }).fill(mine);
+  });
+  await step('peer live session saves a newer cloud value', async () => {
+    await peer.getByRole('button', { name: `${edited} 수정`, exact: true }).click();
+    await peer.getByRole('textbox', { name: '작업 수정 내용' }).fill(theirs);
+    await peer.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+    await expect(peer.locator('.task-text')).toContainText(theirs);
+  });
+  await step('first live session preserves its draft after the peer save', async () => {
+    await expect(live.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(mine);
+  });
+  await step('deployed stale edit preserves draft and shows latest cloud value', async () => {
+    await live.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+    await expect(live.getByRole('alert')).toContainText('다른 기기에서 먼저 수정했어요');
+    await expect(live.getByRole('alert')).toContainText(theirs);
+    await expect(live.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(mine);
+  });
+  await step('deployed conflict rebase saves and synchronizes', async () => {
+    await live.getByRole('button', { name: '최신 기록에서 다시 수정', exact: true }).click();
+    await expect(live.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(theirs);
+    await live.getByRole('textbox', { name: '작업 수정 내용' }).fill(merged);
+    await live.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+    await expect(peer.locator('.task-text')).toContainText(merged);
+    await ready(live);
+  });
+  await step('deployed offline save failure preserves the draft', async () => {
+    await live.getByRole('button', { name: `${merged} 수정`, exact: true }).click();
+    await live.getByRole('textbox', { name: '작업 수정 내용' }).fill(retried);
+    await liveContext.setOffline(true);
+    try {
+      await live.getByRole('button', { name: '작업 수정 저장', exact: true }).click();
+      await expect(live.getByRole('alert')).toContainText('저장하지 못했어요', {
+        timeout: 35000,
+      });
+      await expect(live.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(retried);
+    } finally {
+      await liveContext.setOffline(false);
+    }
+  });
+  await step('deployed retry after reconnect saves and synchronizes', async () => {
+    await live.getByRole('button', { name: '다시 시도', exact: true }).click();
+    await expect(live.locator('.task-text')).toContainText(retried);
+    await expect(peer.locator('.task-text')).toContainText(retried);
+    await expect(
+      live.getByRole('checkbox', { name: `${retried} 완료`, exact: true }),
+    ).not.toBeChecked();
+    await ready(live);
+  });
+  await step('deployed plan archive preserves linked work and removes its option', async () => {
+    await live.getByRole('button', { name: '주간 계획', exact: true }).click();
+    await live.getByRole('button', { name: `${title} 보관`, exact: true }).click();
+    await expect(live.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
+    await live.getByRole('button', { name: '오늘 작업', exact: true }).click();
+    await expect(live.locator('.task-text')).toContainText(retried);
+    await expect(live.getByRole('combobox', { name: '연결할 계획' }).locator('option')).toHaveCount(
+      1,
+    );
+  });
+  await step('deployed task archive is read only and preserves all history', async () => {
+    await live.getByRole('checkbox', { name: `${retried} 완료`, exact: true }).click();
+    await expect(
+      live.getByRole('checkbox', { name: `${retried} 완료`, exact: true }),
+    ).toBeChecked();
+    await live.getByRole('button', { name: `${retried} 보관`, exact: true }).click();
+    await expect(live.locator('.task-text')).toHaveCount(0);
+    await live.getByRole('button', { name: '보관함', exact: true }).click();
+    await live.getByRole('tab', { name: /일일/ }).click();
+    await expect(live.locator('.task-text')).toContainText(retried);
+    await expect(live.getByRole('checkbox')).toHaveCount(0);
+    await expect(live.getByRole('button', { name: `${retried} 수정`, exact: true })).toHaveCount(0);
+    await live.locator('.task-text').click();
+    await expect(live.locator('.history-list>li')).toHaveCount(4);
+    await live.getByRole('button', { name: '닫기', exact: true }).click();
+  });
+  await step('real rules reject owner mutation of archived task without changing it', async () => {
+    const read = () =>
+      request(`https://firestore.googleapis.com/v1/${task.name}`, { token: a.token });
+    const before = await read();
+    check(before.ok);
+    const archived = await before.json();
+    check(Boolean(archived.fields.archivedAt.timestampValue));
+    check(archived.fields.status.stringValue === 'completed');
+    // Reuse the exact pending/null write shape already accepted for this owner's active task.
+    const forbidden = structuredClone(validUpdate);
+    forbidden.writes[0].update.fields.revision = {
+      integerValue: String(Number(archived.fields.revision.integerValue) + 1),
+    };
+    const response = await request(`${apiRoot}:commit`, {
+      token: a.token,
+      method: 'POST',
+      body: JSON.stringify(forbidden),
+    });
+    check(response.status === 403);
+    const after = await read();
+    check(after.ok && isDeepStrictEqual((await after.json()).fields, archived.fields));
+  });
+  for (const [width, height] of [
+    [320, 480],
+    [390, 844],
+    [820, 1180],
+    [1280, 900],
+  ]) {
+    await step(`deployed calendar ${width}x${height} targets and accessibility`, async () => {
+      await live.setViewportSize({ width, height });
+      await live.getByRole('button', { name: '주간 계획', exact: true }).click();
+      await live.getByRole('button', { name: '주 선택', exact: true }).click();
+      const dialog = live.getByRole('dialog', { name: '주 선택' });
+      const targets = await dialog.locator('.calendar-grid > button').evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const bounds = button.getBoundingClientRect();
+          return { width: bounds.width, height: bounds.height };
+        }),
+      );
+      check(
+        targets.length === 42 && targets.every((item) => item.width >= 44 && item.height >= 44),
+      );
+      check(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth));
+      check(await live.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const bounds = await dialog.boundingBox();
+      if (width <= 640)
+        check(bounds.width === width && Math.abs(bounds.y + bounds.height - height) <= 1);
+      else check(bounds.width <= 680 && Math.abs(bounds.x + bounds.width / 2 - width / 2) <= 1);
+      if (height === 480)
+        check(await dialog.evaluate((element) => element.scrollHeight > element.clientHeight));
+      const axe = await new AxeBuilder({ page: live }).include('.calendar-modal').analyze();
+      check(axe.violations.length === 0);
+      await live.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    });
+  }
+  await liveContext.close();
+  await peerContext.close();
+} catch (error) {
   failed = true;
-  results.push({ check: stage, status: 'failed' });
-  console.error(`FAIL ${stage}; raw error omitted to protect credentials.`);
+  const raw = error instanceof Error ? error.message : 'Unknown verification failure';
+  let summary = [raw.split('\n')[0], raw.match(/waiting for ([^\n]+)/)?.[1]].filter(Boolean).join(' · ');
+  for (const value of [
+    settings.VITE_FIREBASE_API_KEY,
+    access.access_token,
+    ...fixtures.flatMap((fixture) => [fixture.email, fixture.password, fixture.token, fixture.uid]),
+  ]) {
+    if (value) summary = summary.split(value).join('[redacted]');
+  }
+  results.push({ check: stage, status: 'failed', diagnostic: summary.slice(0, 1000) });
+  console.error(`FAIL ${stage}; ${summary.slice(0, 1000)}`);
 } finally {
   // Close listeners before deleting fixtures so they cannot recreate or retain data.
   if (browser)

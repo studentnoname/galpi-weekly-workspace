@@ -1496,8 +1496,13 @@ textarea[aria-invalid='true'] {
     gap: 0;
   }
   .calendar-grid > button {
-    min-width: 0;
+    min-width: 44px;
     min-height: 46px;
+  }
+  .calendar-modal {
+    /* Keep seven 44px targets inside a 320px sheet without shrinking history padding. */
+    padding-inline: clamp(0px, calc((100vw - 308px) / 2), 22px);
+    scrollbar-width: none;
   }
   .capacity-note {
     font-size: 12px;

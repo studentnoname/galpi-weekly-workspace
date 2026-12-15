@@ -1,0 +1,75 @@
+{
+  "reviewer": "Claude Opus 5.5",
+  "actual_models": [
+    "claude-opus-5-5"
+  ],
+  "date_kst": "2026-12-15",
+  "kind": "calendar and live verification follow-up",
+  "input_sha256": "4970a495bddcead554379bd51ab8f570507a3c060a1e720c6c5275a9584f4027",
+  "review": {
+    "verdict": "changes_requested",
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "cleanup() deletes each Auth account with accounts:delete using the idToken returned by signUp at the very start of the run. Firebase rejects account deletion when that credential's auth_time is too old (CREDENTIAL_TOO_OLD_LOGIN_AGAIN, the REST counterpart of requires-recent-login). Later UI logins do not refresh fixture.token. With this many steps and 30-35 s timeouts, the run can easily exceed that window. The documents would then be deleted but the disposable accounts would remain, and the run would be reported as failed.",
+        "fix": "Immediately before deletion, re-authenticate with accounts:signInWithPassword using the in-memory email and password, then delete with that fresh idToken. Alternatively, delete through the admin endpoint (POST identitytoolkit v1 projects/{project}/accounts:delete with { localId }) using adminHeaders. Keep the existing fixtures.includes and uid regex guards."
+      },
+      {
+        "severity": "medium",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "The archived-owner denial test uses a write shape that was never shown to be accepted. It sets status 'completed' with a completedAt transform. The previously accepted validUpdate was a different shape: 'pending' with completedAt null. The 403 could come from the rules rejecting this completion/transform shape, or from a missing revision document, rather than from archivedAt. That means 'otherwise valid server transforms' is asserted, not demonstrated, and the archive rule could regress unnoticed.",
+        "fix": "Add a control. Before archiving, create a second non-archived task and confirm that the identical payload builder (same mask, same transforms, revision+1) returns 200 against it. Then apply that same builder to the archived task and expect 403. Alternatively, apply the already-accepted validUpdate shape to the archived task with the revision rebased."
+      },
+      {
+        "severity": "low",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "Cleanup only enumerates known paths: weeklyItems, tasks, tasks/*/revisions, and weeks/{weekStart}/colors for the weeks of existing plans. Several things would be left orphaned with no owning account: a users/{uid} or weeks/{week} parent document, any other subcollection (current or added later, such as settings or archive indexes), and color slots for weeks no longer referenced by a plan. The post-delete 404 check only covers the names that were found, so such leftovers go undetected.",
+        "fix": "Discover documents recursively with the Firestore REST :listCollectionIds on users/{uid} and on each discovered document. Also include users/{uid} itself, keeping the startsWith(root/prefix) guard. After the commit, assert that listCollectionIds on users/{uid} returns empty and that users/{uid} returns 404."
+      },
+      {
+        "severity": "low",
+        "file": "src/ui/styles.css",
+        "issue": ".calendar-modal padding-inline is derived from 100vw, but the sheet width is 100% of the fixed containing block, which excludes any classic page scrollbar. The dialog's own vertical scrollbar also reduces its content box. On 320x480 the test itself asserts that the dialog scrolls vertically. Under classic scrollbars (Windows desktop Chrome narrowed, or zoom), content can be about 291 px wide while the seven min-width:44px tracks need 308 px, causing horizontal overflow. Playwright's headless Chromium passes --hide-scrollbars, so neither suite can observe this.",
+        "fix": "Base the padding on the element itself, e.g. padding-inline: clamp(0px, calc((100% - 308px) / 2), 22px); percentages resolve against the dialog's containing block width. Also add scrollbar-gutter: stable or scrollbar-width: thin on .calendar-modal, or let the grid use repeat(7, minmax(0, 1fr)) at <=320 px content widths. Run one viewport with launchOptions { ignoreDefaultArgs: ['--hide-scrollbars'] } to cover this case."
+      },
+      {
+        "severity": "low",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "The live/peer context creation, both logins and ready() checks, and the switch to the 오늘 작업 view all run outside any step(). A failure there is recorded under the stale stage name 'same valid update accepted for owner', which has already been reported as PASS. This produces a misleading results JSON.",
+        "fix": "Wrap the context setup and logins in their own step, e.g. step('concurrent same-account sessions ready', ...)."
+      },
+      {
+        "severity": "low",
+        "file": "tests/e2e/workspace.spec.ts",
+        "issue": "After Escape closes the 320 px history dialog, the loop immediately resizes and navigates without asserting the dialog closed. The history check also only verifies padding, not that the history sheet has no horizontal overflow or stays bottom-anchored at 320x480.",
+        "fix": "Add await expect(history).toHaveCount(0) after Escape. Before closing, assert history.scrollWidth <= clientWidth and that the sheet is bottom-anchored, mirroring the calendar geometry checks."
+      },
+      {
+        "severity": "low",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "The deployed calendar checks cover target size, overflow and axe, but not the requirements that the sheet is bottom-anchored on mobile and centered (<=680 px) on desktop, or that the dialog scrolls at 320x480. A deployed CSS or build difference in modal positioning would still pass.",
+        "fix": "Reuse the e2e geometry assertions: bottom edge equals viewport height and width equals viewport width when width <= 640, and center/width <= 680 otherwise."
+      },
+      {
+        "severity": "low",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "The --jcloud frontend is served over plain HTTP from an external host. Firebase Auth calls themselves go over HTTPS, but an on-path attacker could alter the page script and capture the disposable credentials or ID tokens while the run is live. The impact is bounded to throwaway accounts and the fixture data, but the app's API key and project are still exercised from untrusted script.",
+        "fix": "Prefer an HTTPS frontend URL for the jcloud run, or document the risk as accepted. Never reuse this mode with non-disposable accounts."
+      },
+      {
+        "severity": "low",
+        "file": "scripts/verify-cloud.mjs",
+        "issue": "The .env parser maps lines without '=' to slice(0, -1) keys, and it does not strip quotes, so a quoted VITE_FIREBASE_PROJECT_ID fails the project check confusingly. The script also imports firebase-tools/lib/auth.js, which is an internal, unversioned API that may break on upgrade.",
+        "fix": "Skip lines that contain no '=' and strip surrounding quotes. Pin the firebase-tools version, or obtain the token via 'gcloud auth print-access-token' or ADC with a clear error message."
+      }
+    ],
+    "limitations": [
+      "I did not run any tools or tests. This is a static review of the pasted code only, and the reported passing results are taken as stated.",
+      "I did not see firestore.rules, the app or data-layer code, src/domain/dates.ts or model.ts, so rule semantics such as the revision-document requirement, archive guards, conflict detection and color-slot lifecycle are inferred from the test behavior.",
+      "The Firebase recent-login requirement for accounts:delete is based on documented API behavior; whether it triggers depends on the actual run duration.",
+      "Classic-scrollbar overflow is reasoned from CSS layout rules, not observed in a browser.",
+      "I verified label-in-name only for the calendar day buttons; other controls' accessible names were not reviewed against their visible text."
+    ]
+  }
+}

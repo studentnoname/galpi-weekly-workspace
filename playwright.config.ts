@@ -8,6 +8,7 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'output/test-results/e2e.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:5173',
+    launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
