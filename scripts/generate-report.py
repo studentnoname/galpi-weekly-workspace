@@ -244,7 +244,17 @@ heading('06 / DEVELOPMENT','개발·수정·AI 사용 기록')
 development=(ROOT/'docs/DEVELOPMENT_LOG.md').read_text(encoding='utf8')
 # Keep detailed local housekeeping history in Git; the report focuses on implementation evidence.
 development=re.sub(r'(?ms)^## 2026\.12\.15 미사용 파일 정리\n.*?(?=^## |\Z)','',development)
-markdown(development,skip_title=True)
+final_section='## 2026.12.15 최종 제출 보완'
+if final_section in development:
+    earlier,latest=development.split(final_section,1)
+    markdown(earlier,skip_title=True)
+    final_start=len(story)
+    markdown(final_section+latest)
+    final_blocks=story[final_start:]
+    del story[final_start:]
+    story.append(KeepTogether(final_blocks))
+else:
+    markdown(development,skip_title=True)
 story.append(PageBreak())
 heading('07 / DEPLOYMENT','배포·제출 정보')
 for line in [
