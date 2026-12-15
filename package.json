@@ -7,12 +7,14 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "preview:cloud": "vite preview --host localhost --port 4173 --strictPort",
     "test": "vitest run --project unit",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-weekly-workspace \"vitest run --project rules\"",
+    "test:rules": "node scripts/firebase-cli.mjs emulators:exec --only firestore --project demo-weekly-workspace \"vitest run --project rules\"",
     "test:rules:running": "vitest run --project rules --reporter=default --reporter=json --outputFile.json=output/test-results/rules.json",
-    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-weekly-workspace \"node scripts/verify-integration.mjs\"",
+    "test:integration": "node scripts/firebase-cli.mjs emulators:exec --only auth,firestore --project demo-weekly-workspace \"node scripts/verify-integration.mjs\"",
     "test:e2e": "playwright test",
-    "emulators": "firebase emulators:start --only auth,firestore --project demo-weekly-workspace",
+    "test:cloud": "npm run build && node scripts/verify-cloud.mjs --project galpi-weekly-20261116",
+    "emulators": "node scripts/firebase-cli.mjs emulators:start --only auth,firestore --project demo-weekly-workspace",
     "seed": "node scripts/seed-emulator.mjs",
     "check": "npm run build && npm test",
     "report": "python scripts/generate-report.py",
@@ -28,6 +30,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "firebase-admin": "^14.5.1",
     "firebase-tools": "^15.36.0",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
@@ -39,5 +42,8 @@
     "lucide-react": "^1.73.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }

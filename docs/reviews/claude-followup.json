@@ -1,0 +1,226 @@
+{
+  "reviewer": "Claude Opus 5.5",
+  "actual_models": [
+    "claude-opus-5-5"
+  ],
+  "date_kst": "2026-12-15",
+  "kind": "retrospective static follow-up",
+  "input_sha256": "d41b87140aeba57f91651657e6e74a4f76aeef6ea721707c203b9c050c69cd6f",
+  "review": {
+    "model_note": "Claude Opus 5.5(claude-opus-5-5)가 이전 지적 F-01~F-08, F-10의 수정 여부를 확인하기 위해 사후 정적 재검토를 수행했습니다. 명세 8쪽의 '기능별 구현 → Claude 검토 → 실제 호출·재검증' 순서를 따른 검토가 아닙니다. 완성된 현재 소스 전체를 한 번에 다시 읽었으며, 보고서에도 그렇게 적어야 합니다. 도구와 실행 환경이 없어 빌드, 단위 테스트, Rules 테스트, E2E, GitHub Actions를 하나도 실행하지 않았습니다. 테스트 코드는 존재와 의도만 확인했고, 통과 여부는 주장하지 않습니다. 의도적으로 제거한 기능(Google 로그인, Docker 배포, 로그인 홍보 문구, HTTP 로그인 차단기)은 결함으로 보지 않았습니다. HTTPS와 도메인 소유는 채점 요구사항으로 다루지 않았고, F-09는 전송 보안 한계로 수용된 것으로 처리했습니다.",
+    "feature_reviews": [
+      {
+        "id": "FR-01",
+        "verdict": "pass",
+        "summary": "FirebaseAuthAdapter(firebase.ts:28-46)가 이메일·비밀번호 로그인 오류를 '이메일 또는 비밀번호가 맞지 않아요'로 바꿔 줍니다. 오류는 비밀번호 칸 아래에 경고 아이콘과 함께 표시됩니다(App.tsx:131-136). 첫 화면은 오늘의 비보관 작업 유무로 정합니다. 완료된 작업도 개수에 포함됩니다(workspace-facade.ts:47, App.tsx:199-204). F-04는 수정되었습니다. 첫 완전한 스냅샷이 오기 전에는 App.tsx:237의 가드가 메뉴와 헤더를 포함한 작업 공간 전체를 Skeleton으로 대체하므로 주간 계획 헤더가 잠깐 보이지 않습니다. 로그아웃하면 onAuthStateChanged가 null을 보내 WorkspaceApp이 언마운트되고 구독도 해제됩니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-02",
+        "verdict": "pass",
+        "summary": "달력과 이전·다음 주 버튼으로 주를 고를 수 있습니다. 제목과 해결 방법을 추가하고 수정하며, 주간 항목은 revision만 늘고 이력은 만들지 않습니다. F-01은 수정되었습니다. App.tsx:1112의 onRetry는 편집 폼이 열려 있으면 매 렌더마다 새로 만들어지는 save()를 호출하므로 현재 title과 solution을 보냅니다. 폼이 닫혀 있으면 색상 변경이나 보관 작업에 저장해 둔 retry 콜백을 씁니다. 편집 중에는 색상 버튼이 비활성화되고(1007행) 보관 버튼이 숨겨지므로(1124행) 편집 중 마지막 실패 작업은 항상 save입니다. 그래서 분기가 어긋나지 않습니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-03",
+        "verdict": "pass",
+        "summary": "PastWorkRange(0001-01-01부터 어제까지)에서 비보관 작업이 있는 가장 최근 날짜를 찾습니다. 날짜, '(n일 전)', 작업과 완료 상태를 읽기 전용으로 표시하고, 기록이 없으면 '이전 기록이 없어요'를 보여 줍니다. 과거 작업을 오늘 목록에 복사하지 않습니다. '최근 과거 작업' 버튼은 기본으로 닫혀 있고 별도 버튼으로 엽니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-04",
+        "verdict": "pass",
+        "summary": "F-02는 수정되었습니다. App.tsx:459의 TaskComposer에 key={today}가 없어서 한국 시간 자정에 today가 바뀌어도 컴포넌트가 다시 마운트되지 않습니다. 저장하지 않은 입력, 저장 실패 오류, 다시 시도 상태가 그대로 남습니다. save는 그 시점의 today prop을 사용합니다. 주가 바뀌어 연결한 계획이 선택지에서 빠지면 657행의 effect가 선택을 '미연결'로 되돌립니다. 계획 없이도 작업을 저장할 수 있고, 한 계획에 여러 작업을 연결할 수 있습니다. 보관한 계획에는 연결할 수 없으며, 트랜잭션과 Rules의 validLink가 이를 거절합니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-05",
+        "verdict": "pass",
+        "summary": "이력과 본문 갱신은 하나의 트랜잭션으로 저장되고, Rules의 pairedHistory와 revision create 규칙이 둘을 짝으로 강제합니다. 이력은 최신순으로 보입니다. 각 이력의 '후' 본문은 바로 다음 이력의 본문이거나 현재 본문입니다. 접기는 공백을 포함해 90자를 넘을 때만 3줄로 하고 '자세히 보기'와 '접기'를 둡니다. 휴대폰에서는 아래에서 올라오는 시트로 열리고, 위쪽 띠는 연결된 계획의 색입니다. 이전 검토 이후 회귀는 없습니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-06",
+        "verdict": "pass",
+        "summary": "새 작업은 pending으로 시작하고 Rules도 이를 강제합니다. 본문을 수정해도 status와 completedAt은 유지됩니다(Rules의 affectedKeys로 강제). 완료 해제는 체크박스로만 할 수 있습니다. 회귀는 없습니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-07",
+        "verdict": "pass",
+        "summary": "주간 항목과 일일 작업은 archivedAt으로 보관하고 물리 삭제는 거절합니다. 보관함에는 '주간 n · 일일 n' 탭이 있고 읽기 전용입니다. 보관한 항목은 일반 목록과 연결 선택지에서 빠지고, 연결된 작업과 이력은 유지됩니다. 보관한 계획의 색은 다시 쓸 수 있습니다. 회귀는 없습니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-08",
+        "verdict": "pass",
+        "summary": "onSnapshot 두 개를 구독해 변경을 반영하고, 로그아웃이나 언마운트 때 구독을 해제합니다. 실제 기기 간 동기화는 실행하지 않았으므로 정적 판단입니다.",
+        "findings": []
+      },
+      {
+        "id": "FR-09",
+        "verdict": "pass",
+        "summary": "F-05는 수정되었습니다. components.tsx:121에서 retryable을 '!(error instanceof AppError) || code === network'로 계산하므로 빈 입력이나 보관 항목 오류에는 다시 시도 버튼이 나오지 않습니다. 충돌은 별도 분기로 먼저 처리합니다. F-06도 수정되었습니다. styles.css:245-248에 aria-invalid 빨간 테두리 규칙이 추가되었고, 계획 추가와 수정, 작업 수정의 입력칸 모두에 aria-invalid가 지정되었습니다(App.tsx:800, 921, 925, 1065, 1073). 오늘 작업 입력칸은 '.task-composer > input { border: 0 }'(599행)이 같은 특이도의 뒤쪽 규칙이라서 input 자체에는 테두리가 없습니다. 대신 감싸는 form에 '.input-error'(627행)가 붙어 시각상의 입력 상자가 빨갛게 바뀝니다. 명세 기준을 충족합니다. 저장 실패 시 입력 유지와 다시 시도, 충돌 시 rN과 내 입력 나란히 표시, 연필·복사 아이콘도 유지됩니다.",
+        "findings": []
+      },
+      {
+        "id": "BR-01~BR-06",
+        "verdict": "pass",
+        "summary": "날짜, 주, 경과 일수, ID 유지와 이력 동시 저장, 완료 유지와 보관 읽기 전용, revision 충돌, 주별 색 고유성, 90자 접기 모두 이전 판정과 같고 회귀는 없습니다.",
+        "findings": []
+      },
+      {
+        "id": "AT-01~AT-07",
+        "verdict": "not_verifiable",
+        "summary": "회귀 테스트가 추가되었습니다. review-regressions.test.ts는 F-10을, e2e의 'Claude F-01/F-06'은 이전 값 재시도와 검증 오류 시 다시 시도 버튼이 없는 것을, 'Claude F-02'는 한국 시간 자정 경계의 초안 보존을 다룹니다. 하나도 실행하지 않았으므로 통과 여부는 알 수 없습니다. AT-03(JCloud 외부 주소, 실제 기기)은 코드로 판단할 수 없습니다. AT-04의 weeklyItems 타 계정·비로그인 읽기·쓰기 거절 Rules 테스트는 여전히 없습니다. 규칙 자체는 owner(uid)로 올바릅니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-01 Repository",
+        "verdict": "pass",
+        "summary": "F-10은 수정되었습니다. MemoryRepository가 이제 Firestore 구현과 같은 계약을 따릅니다. 랜덤 함수를 주입받아 색을 고르고(17, 47행), archivePlan에서 updatedAt을 갱신하며(87행), 연결 계획의 주와 작업 날짜를 검사하고(95-96행), 없는 ID에는 AppError를 냅니다(57, 115행). 남은 차이는 오류 문구와 검증 순서 정도이며 기능 계약에는 영향이 없습니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-02 Adapter",
+        "verdict": "pass",
+        "summary": "변경 없음. AuthPort와 FirebaseAuthAdapter 경로가 유지됩니다. 어댑터의 단위 테스트는 없고 E2E 로그인 실패 시나리오가 간접적으로 확인합니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-03 Observer",
+        "verdict": "pass",
+        "summary": "변경 없음. watch와 해제 함수, effect의 cleanup 구조가 유지됩니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-04 Command",
+        "verdict": "pass",
+        "summary": "변경 없음. 모든 화면 조작이 CommandExecutor.run을 거칩니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-05 Decorator",
+        "verdict": "pass",
+        "summary": "변경 없음. LoggingRepository가 실제 앱 경로(App.tsx:157)에 쓰이고, 본문과 계정 정보는 기록하지 않습니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-06 State",
+        "verdict": "pass",
+        "summary": "변경 없음. stateOf에 위임하고 보관 상태에서는 거절합니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-07 Strategy",
+        "verdict": "pass",
+        "summary": "변경 없음. WeeklyRange와 PastWorkRange를 Facade에 주입합니다.",
+        "findings": []
+      },
+      {
+        "id": "DP-08 Facade",
+        "verdict": "pass",
+        "summary": "변경 없음. DailyWorkspaceFacade.compose가 화면 모델과 initialPage를 제공합니다.",
+        "findings": []
+      },
+      {
+        "id": "UI",
+        "verdict": "pass_with_issues",
+        "summary": "F-07은 코드상 수정되었습니다. '최근 과거 작업'에 CalendarArrowLeft를 씁니다(App.tsx:7, 291, 426). 다만 lucide-react 1.73이 이 이름을 실제로 export하는지는 확인하지 못했습니다(limitations 참고). F-08이 지적한 상단 막대 제목, 이메일, ARCHIVE/READ ONLY 라벨, 푸터, 입력칸 안내 문구는 모두 제거되었습니다. 로그인의 '이메일'과 '비밀번호' placeholder는 필드 이름이라 허용 범위로 봤습니다. styles.css에 .topbar-account와 .workspace-footer 같은 쓰이지 않는 규칙이 남아 있지만 화면에는 영향이 없습니다. 명세 문구 기준으로 볼 때 낮은 수준의 잔여 텍스트가 하나 있습니다.",
+        "findings": [
+          {
+            "id": "R-01",
+            "severity": "low",
+            "status": "confirmed_spec_deviation (명세 문구 해석에 따라 허용 가능)",
+            "file": "src/ui/App.tsx, src/ui/components.tsx",
+            "line": "App.tsx:398, 427, 1019; components.tsx:82",
+            "description": "명세 4쪽은 '날짜·주 이름·본문·상태·오류 안내·지정된 버튼 이름'만 글자로 보이게 하라고 합니다. 그런데 참고 패널 제목 '이번 주 해결 방법'과 '최근 과거 작업', 색상 팔레트 제목 '색상', 모달 제목 '작업 이력'과 '주 선택'이 화면에 글자로 보입니다. 기능 결함은 아니며, 아이콘 중심 화면 기준과의 편차입니다.",
+            "repro": "오늘 작업 화면에서 전구 버튼이나 '최근 과거 작업' 버튼으로 패널을 열면 패널 위쪽에 제목 글자가 보입니다. 계획의 색 네모를 누르면 '색상'이 보이고, 작업 문구를 누르면 '작업 이력'이 보입니다.",
+            "fix": "해당 h2와 span에 className=\"sr-only\"를 적용해 스크린리더용 이름만 남기고 아이콘은 그대로 둡니다. 남기려면 보고서에 '패널 식별을 위한 최소 제목'이라는 근거를 적습니다."
+          }
+        ]
+      },
+      {
+        "id": "SEC (소유권·Security Rules)",
+        "verdict": "pass",
+        "summary": "Rules는 변경되지 않았습니다. 모든 경로를 owner(uid)로 보호하고, 필드 화이트리스트, revision을 정확히 +1만 허용하는 규칙, serverTimestamp 강제, 보관 후 변경 거절, 삭제 금지, 이력의 생성만 허용하는 규칙, 본문 변경과 이력의 짝 검증이 유지됩니다. 클라이언트 수정으로 인한 권한 회귀는 없습니다.",
+        "findings": []
+      }
+    ],
+    "cross_cutting_findings": [
+      {
+        "id": "F-09",
+        "severity": "info (전송 보안 한계, 채점 요구사항 아님)",
+        "status": "accepted_documented_limitation",
+        "file": "deployment/nginx-jcloud.conf",
+        "line": "1-4",
+        "description": "프런트엔드를 HTTP(80)로만 제공하는 한계를 README:69에 기록했습니다. Firebase Auth와 Firestore 통신은 googleapis와의 HTTPS 통신이지만, 앱 JS와 HTML이 평문이라 경로상 변조 위험이 남습니다. Content-Security-Policy 헤더도 여전히 없습니다. 결함으로 다시 지적하지 않고 한계로만 유지합니다.",
+        "repro": "해당 없음(수용된 한계).",
+        "fix": "보고서에 한계로 명시하고, 테스트 계정 외 실제 비밀번호를 쓰지 않도록 안내합니다. 가능하다면 이후에 TLS를 적용합니다."
+      }
+    ],
+    "finding_resolution": [
+      {
+        "id": "F-01",
+        "status": "resolved",
+        "reason": "App.tsx:1112에서 편집 폼이 열려 있으면 현재 상태를 쓰는 save()를 호출합니다. 폼이 닫혀 있으면 색상 변경이나 보관에 저장해 둔 retry 콜백(973행)을 씁니다. 편집 중에는 색상과 보관 조작이 막혀 있어 분기가 올바릅니다. e2e 'Claude F-01/F-06'이 이전 값 재시도 시나리오를 다룹니다(실행하지 않음)."
+      },
+      {
+        "id": "F-02",
+        "status": "resolved",
+        "reason": "App.tsx:459에서 key={today}를 제거했습니다. 자정이 지나도 TaskComposer가 다시 마운트되지 않아 초안과 실패 상태가 보존됩니다. e2e 'Claude F-02'는 저장하지 않은 초안만 확인하고 저장 실패 상태는 확인하지 않지만, 같은 컴포넌트 상태이므로 구조상 함께 보존됩니다."
+      },
+      {
+        "id": "F-03",
+        "status": "resolved",
+        "reason": "vite.config.ts:5-10은 VITE_USE_EMULATORS가 'true'가 아닌 빌드에서 Firebase 설정 4개 중 하나라도 없으면 빌드를 실패시킵니다. firebase.ts:13-15는 DEV이고 설정이 없을 때만 에뮬레이터를 기본값으로 쓰고, 그 밖에 설정이 없으면 예외를 던집니다. 명시적으로 요청한 에뮬레이터 빌드(CI)만 허용됩니다."
+      },
+      {
+        "id": "F-04",
+        "status": "resolved",
+        "reason": "App.tsx:237에서 첫 완전한 스냅샷 전(loading이고 loadError가 없으며 initialized가 아닐 때)에는 메뉴와 헤더를 포함한 전체를 Skeleton으로 렌더링합니다. page 초기값은 'weekly' 그대로지만 화면에 보이지 않습니다. 같은 콜백 안에서 초기화 ref를 설정하고 page 상태를 일괄 갱신하므로 잘못된 헤더가 보이지 않습니다. 로드 오류 상태에서는 weekly 헤더와 오류가 함께 보이는데, 이는 오류 안내이므로 결함으로 보지 않습니다."
+      },
+      {
+        "id": "F-05",
+        "status": "resolved",
+        "reason": "components.tsx:121-167에서 AppError(network 제외)에는 다시 시도 버튼을 렌더링하지 않습니다. e2e 96행과 266행이 빈 입력일 때 버튼이 없는지 확인합니다(실행하지 않음)."
+      },
+      {
+        "id": "F-06",
+        "status": "resolved",
+        "reason": "styles.css:245-248에 aria-invalid 테두리 규칙을 추가했고, 계획 추가·수정 칸과 작업 수정 칸에 aria-invalid를 지정했습니다. 오늘 작업 입력칸은 form의 .input-error 테두리로 표시합니다. 충돌 오류에서는 빨간 테두리를 제외합니다."
+      },
+      {
+        "id": "F-07",
+        "status": "resolved_pending_build_verification",
+        "reason": "코드는 CalendarArrowLeft 아이콘을 씁니다. lucide-react ^1.73.0이 이 이름을 export하지 않으면 'tsc -b'가 실패하므로 npm run build로 확인해야 합니다. 정적 검토로는 export 여부를 확정할 수 없습니다."
+      },
+      {
+        "id": "F-08",
+        "status": "resolved",
+        "reason": "상단 막대, 이메일, ARCHIVE/READ ONLY 라벨, 푸터, 입력 안내 placeholder가 현재 JSX에 없습니다. 쓰이지 않는 CSS 규칙(.topbar-account, .workspace-footer)만 남아 있습니다. 패널과 모달 제목 글자는 범위가 다른 별도 잔여 항목이라 R-01(low)로 분리했습니다."
+      },
+      {
+        "id": "F-09",
+        "status": "accepted_limitation",
+        "reason": "사용자 결정대로 채점 결함이 아닌 HTTP 전송 보안 한계로 README에 기록되어 있습니다."
+      },
+      {
+        "id": "F-10",
+        "status": "resolved",
+        "reason": "MemoryRepository에 랜덤 함수 주입, archivePlan의 updatedAt 갱신, 연결 계획의 주 검사, 없는 ID일 때 AppError를 추가했습니다. review-regressions.test.ts가 이를 다룹니다(실행하지 않음)."
+      }
+    ],
+    "limitations": [
+      "정적 검토만 수행했습니다. 빌드, 단위, Rules, E2E, GitHub Actions를 실행하지 않았으므로 어떤 테스트도 통과했다고 주장하지 않습니다.",
+      "명세의 기능별 순차 검토를 따른 것이 아니라 완성 코드 전체를 사후에 재검토했습니다. 보고서에도 그렇게 기록해야 합니다.",
+      "미확인 우려: lucide-react ^1.73.0이 CalendarArrowLeft를 export하는지 확인하지 못했습니다. export하지 않으면 빌드가 실패합니다. npm run build로 확인해야 합니다.",
+      "미확인 우려: e2e 'Claude F-02'는 로그인 전에 page.clock.install()을 호출하고 setSystemTime으로 시간을 건너뜁니다. 가짜 타이머가 Firebase Auth와 Firestore SDK의 내부 타이머나 토큰 갱신에 영향을 주는지는 실행해야 알 수 있습니다.",
+      "미확인 우려: 'vite build'는 production 모드에서 .env.local도 읽습니다. 개발자의 .env.local에 VITE_USE_EMULATORS=true가 있으면 배포용 빌드가 에뮬레이터 모드가 될 수 있습니다. JCloud에 올리는 빌드의 환경 변수를 배포 절차에서 확인하는 것이 좋습니다. 해당 파일이 실제로 있는지는 알 수 없습니다.",
+      "scripts/verify-integration.mjs, firebase-cli.mjs, playwright.config, docs/*는 제공되지 않았습니다. CI가 Rules 테스트와 E2E를 실제로 수행하는지, E2E가 seed를 선행하는지는 확인하지 못했습니다.",
+      "AT-04의 weeklyItems 타 계정·비로그인 접근 거절 Rules 테스트와 FirebaseAuthAdapter의 단위 테스트는 여전히 없습니다. 코드 결함이 아니라 검증 공백입니다.",
+      "휴대폰에서 .sync-icon의 절대 위치(styles.css:1305-1310) 겹침, 툴팁 위치, 실제 기기 레이아웃은 렌더링하지 않아 판단하지 않았습니다.",
+      "Firestore Rules의 string.size()가 글자 수를 세는지 바이트 수를 세는지는 확인하지 않았습니다. 클라이언트는 코드 포인트 기준이므로 긴 한글 본문의 한도 일치는 Rules 테스트로 확인하는 것이 좋습니다."
+    ]
+  }
+}

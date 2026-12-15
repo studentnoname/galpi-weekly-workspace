@@ -1,0 +1,31 @@
+{
+  "reviewer": "Claude Opus 5.5",
+  "actual_models": [
+    "claude-opus-5-5"
+  ],
+  "date_kst": "2026-12-15",
+  "kind": "calendar and live verification resolution",
+  "input_sha256": "7b1282fc18cdb42e101b8eb638772591d1a2c1f7c98468e2ad0d153f27bcd239",
+  "review": {
+    "verdict": "pass",
+    "findings": [],
+    "resolved": [
+      "Fresh login before disposable Auth deletion: cleanup() now calls signInWithPassword immediately before accounts:delete, checks fresh.localId === fixture.uid, and deletes with the fresh idToken. The UID comes only from signUp in this process, because fixtures.includes(fixture) is checked along with the UID pattern.",
+      "Archive-denial positive control: validUpdate (completed->pending, completedAt null, revision+1, updatedAt REQUEST_TIME) is first rejected for the other and unauthenticated actors, then accepted for the owner on the same task.name. The archive step completes the task through the UI first, so status is 'completed' and the status-change branch would otherwise apply. The denial payload is a structuredClone of validUpdate with only revision rebased. In firestore.rules, the only clause that can reject it is resource.data.archivedAt == null. The before/after deep-equality check confirms no mutation.",
+      "Schema cleanup safety: deletes come only from enumerated known collections (weeklyItems, tasks, tasks/*/revisions, weeks/{plan.weekStart}/colors). Each name is checked against the users/{uid}/ prefix, and each delete is verified as 404. Then users/{uid} is checked for 404 and listCollectionIds must be empty before Auth deletion, so an unknown path causes a failure instead of a delete. The archived plan document is kept, so its weekStart stays enumerable, and archive removes its slot as the rules require.",
+      "History count of 4 in the archived view is correct: original->edited, edited->theirs, theirs->merged, merged->retried.",
+      "Context setup has its own named step ('concurrent same-account sessions ready'), separate from the validation and conflict steps.",
+      "Env and CLI: loadEnv('production', cwd, 'VITE_') gates on project ID and VITE_USE_EMULATORS === 'false'. The firebase-tools internal auth API is pinned by the lockfile.",
+      "Classic scrollbar regression at 320x480: Modal saves and restores body.style.overflow in LIFO order (nesting-safe and StrictMode-safe) and locks background scroll. The mobile .calendar-modal padding clamp ((320-308)/2 = 6px) leaves 7x44px = 308px targets inside a 320px sheet, and scrollbar-width:none keeps the client width equal to the layout width. This is consistent with the reported retest (all 320, vertical scroll true, targets >= 44). History dialog padding is unaffected and asserted at 22px.",
+      "Label-in-name: the calendar aria-label now begins with the exact visible day number.",
+      "Test coverage: e2e covers 320x480, 320x844, 351x844, 390x844, 640x844, 820x1180, and 1280x900 with classic scrollbars via ignoreDefaultArgs, including target size, horizontal overflow, sheet/centered geometry, short-viewport scrollability, scoped axe, Escape close awaits, and history padding/overflow/bottom geometry at 320. The cloud script mirrors the four main viewports against the deployed build."
+    ],
+    "limitations": [
+      "Static review only; no tests, builds, or live runs were executed by the reviewer. The full-suite rerun result was not provided, so the pass verdict assumes it completes green.",
+      "Reviewed only the supplied files and diff. The full styles.css (the enclosing media query breakpoint, dialog border and box-sizing) and the app code paths behind archive, conflict, and sync were not visible.",
+      "The admin access token is fetched once at startup. Runs longer than the token lifetime would fail cleanup loudly rather than unsafely. This is not expected at the current run length.",
+      "If a post-delete Firestore check fails, the Auth user is intentionally left in place and the run reports failure, so manual follow-up would be needed. This is by design.",
+      "Live frontend over HTTP is an accepted assignment limitation and was not evaluated further, per instructions."
+    ]
+  }
+}

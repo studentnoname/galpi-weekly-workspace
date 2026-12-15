@@ -1,0 +1,45 @@
+{
+  "reviewer": "Claude Opus 5.5",
+  "actual_models": [
+    "claude-opus-5-5"
+  ],
+  "date_kst": "2026-12-15",
+  "kind": "targeted calendar accessibility review",
+  "input_sha256": "a138c3c32aa7898bab2df8e892a2682d3af2c484eb9ae95729c82219cd357271",
+  "review": {
+    "verdict": "pass",
+    "findings": [
+      {
+        "severity": "low",
+        "file": "src/ui/styles.css",
+        "issue": "The mobile `.calendar-modal` inset is calculated from `100vw`. That value includes classic scrollbar width, but the dialog's `width: 100%` and its content box do not. The budget at 320px is exact: 6px + 7×44px + 6px = 320px, with `gap: 0`. Any scrollbar width would push the 308px grid past the content box and cause horizontal overflow inside the dialog. Two cases could trigger this: a page scrollbar on a desktop browser zoomed to a 320 CSS px reflow width, or the dialog's own vertical scrollbar on short viewports, since `max-height` is 88dvh. The provided measurements do not cover classic-scrollbar or short-height conditions, so this is a risk, not an observed failure.",
+        "fix": "Base the inset on the dialog's real available width instead of `100vw`. One option is `container-type: inline-size` on a calendar wrapper with `padding-inline: clamp(0px, calc((100cqw - 308px) / 2), 22px)`. Another is to reserve the space with `scrollbar-gutter`. Add one regression case with a short viewport such as 320x480, or with visible scrollbars, so the dialog scrolls vertically while the overflow assertion runs."
+      },
+      {
+        "severity": "low",
+        "file": "tests/e2e/workspace.spec.ts",
+        "issue": "The requirement says to keep centered dialogs on desktop and tablet, keep bottom sheets on mobile, and keep the other history padding. The new loop does not check any of these. It only checks target size, button count, and dialog `scrollWidth`. Reading the code, the implementation keeps them intact: `.calendar-modal` exists only inside `@media (max-width: 640px)`, and only CalendarPicker passes that class. Still, nothing would catch a regression.",
+        "fix": "Inside the viewport loop, assert dialog geometry. At 320 and 390, the dialog's `bottom` should equal `innerHeight` and its width should equal `innerWidth`. At 820 and desktop, it should be horizontally centered with width ≤ 680. Also open the history modal at 320 and assert that its computed `padding-left` and `padding-right` are still 22px."
+      },
+      {
+        "severity": "low",
+        "file": "tests/e2e/workspace.spec.ts",
+        "issue": "The e2e loop covers only 320, 390 and 820, and the calendar size assertions never run at the desktop viewport. Widths 351, 360 and 640 match the clamp breakpoints (308+2×22=352, 351→21.5px inset) and the mobile media-query edge. They were checked only by the separate component measurement, not by the regression suite.",
+        "fix": "Add 351 (or 360) and 640 to the viewport tuple, and run the same calendar target and overflow assertions once at the default desktop viewport."
+      },
+      {
+        "severity": "low",
+        "file": "tests/e2e/workspace.spec.ts",
+        "issue": "With the calendar dialog open, the test runs no axe scan and no document-level overflow check. The document `scrollWidth` check runs only on the Today page before the Weekly page and the dialog are opened.",
+        "fix": "After the calendar opens, run `AxeBuilder` scoped to the dialog. Also repeat the `documentElement.scrollWidth <= innerWidth` poll on the Weekly page at each width."
+      }
+    ],
+    "limitations": [
+      "No tools were run. This review is a static reading of the supplied diff and full files, plus the measurements you provided: before the fix, 39.42x46 at 320 and 49.42x46 at 390; after the fix, all targets ≥44 with no overflow at 320, 351, 360, 390, 640 and 820.",
+      "The separate full regression suite had not reported results, so I make no claim that it passes.",
+      "Arithmetic check: at 320px the inset is clamp(0, 6px, 22px) = 6px, leaving a 308px content box = 7×44px with `gap: 0`. This matches the measured pass but leaves no slack.",
+      "Effects of scrollbar width, browser zoom, and short viewport heights were not measured. Headless browsers used for e2e runs often hide scrollbars, so the current suite might not reveal the first finding.",
+      "Rendering of the centered dialog at desktop size and history modal padding were checked by reading CSS cascade and specificity, not by measurement."
+    ]
+  }
+}
