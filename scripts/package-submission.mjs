@@ -32,8 +32,8 @@ const manifest = {
   remaining: [
     '현재 상태는 docs/WORK_STATUS.md 확인',
     '실제 장치 확인',
-    '채점용 이메일 계정·최종 GitHub 반영과 Actions',
-    '교수 열람 권한·이름·학번·팀 구성·영상·LMS 제출',
+    '준비된 채점용 이메일 계정 정보를 LMS로 전달하고 채점 기간 유지',
+    '이름·학번·팀 구성·본인 기여·영상·LMS 제출',
   ],
   sourceFiles: inputs,
 };

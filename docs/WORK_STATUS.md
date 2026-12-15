@@ -44,7 +44,7 @@ Google 로그인(앱·설정 모드·관련 검사), HTTP 전면 로그인 차�
 
 ## 현재 제출 초안
 
-- `output/pdf/galpi-report.pdf`: 22쪽. 최신 검사·실제 Claude 사후 검토·JCloud 연결 근거를 반영했다. Poppler로 전체 페이지를 렌더링해 확인했고 한글·페이지 여백 검사도 통과했다. 생성·확인 기록은 `output/test-results/report.json`에 유지한다.
+- `output/pdf/galpi-report.pdf`: 최신 검사·실제 Claude 사후 검토·JCloud 연결 근거를 반영한 초안. 페이지 수·해시·최종 렌더링 확인 기록은 `output/test-results/report.json`을 따른다.
 - `output/submission/galpi-submission.zip`: 현재 소스·배포 빌드·보고서·화면·검증 JSON의 로컬 사본. 삭제된 파일은 소스 목록에서도 제외한다. manifest의 `sourceCommit`과 `workingTreeDirty`로 생성 당시 상태를 표시한다. 제출자 정보·영상·실제 장치 확인이 남아 있어 `draft`로 유지한다.
 - 이름·학번·팀 구성은 사용자 요청대로 미입력이다. 실제 장치·로그인 정보의 LMS 전달·영상·최종 LMS 제출은 위 남은 과제 목록대로 확인해야 한다.
 - 이번 PDF 검사를 위해 새로 생성한 `tmp/pdfs`의 렌더링 이미지는 삭제 시도가 실행 도구의 `blocked by policy`로 차단되어 남아 있다. 기존 생성물 60개의 사용자 삭제 완료와 별개이며 ZIP에는 포함하지 않았다. 상세 거절 사유는 제공되지 않았고 다른 도구로 우회 삭제하지 않았다.

@@ -352,9 +352,11 @@ test('Claude F-01/F-06: plan retry saves the latest draft after a failed write',
     .fill('다시 시도할 최신 입력');
   await page.context().setOffline(false);
   await page.getByRole('button', { name: '다시 시도', exact: true }).click();
-  await expect(page.getByText('다시 시도할 최신 입력', { exact: true })).toBeVisible();
+  const savedSolution = page.locator('.plan-content > p');
+  await expect(savedSolution).toHaveText('다시 시도할 최신 입력');
+  await expect(page.getByRole('textbox', { name: '해결 방법 수정', exact: true })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText('다시 시도할 최신 입력', { exact: true })).toBeVisible();
+  await expect(savedSolution).toHaveText('다시 시도할 최신 입력');
 });
 
 test('Claude F-02: an unsaved task draft survives the Korean midnight boundary', async ({

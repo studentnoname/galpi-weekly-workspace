@@ -180,7 +180,7 @@ for line in [
  '저장소는 로그인 없이 열람 가능합니다. 채점용 이메일 계정은 별도 생성·인증 확인했으며 로그인 정보는 비공개 로컬 파일에서 LMS로 전달합니다. 실제 장치·학번·팀 구성·LMS 제출·영상 업로드는 별도 확인이 필요합니다.',
 ]:story.append(p('• '+line))
 story.append(p('JCloud 최종 로그인 화면','h2'))
-story.append(picture(ROOT/'output/screenshots/required-only-login-desktop.png',height=150))
+story.append(picture(ROOT/'output/screenshots/required-only-login-desktop.png',height=120))
 story.append(p('최종 외부 화면 검사에서 캡처한 이메일·비밀번호 로그인 화면. 비밀번호와 사용자 데이터는 포함하지 않았습니다.','small'))
 story.append(p('실행·재현: README.md / 배포 절차: docs/DEPLOYMENT.md / 제출 입력안: docs/SUBMISSION.md / 코드 검토 자료: docs/reviews/','small'))
 story.append(p('참고 자료','h2'))
