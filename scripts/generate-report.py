@@ -89,7 +89,11 @@ def relation_diagram(nodes,edges,height=150):
         d.add(line)
         length=max(1,(dx*dx+dy*dy)**.5);ax,ay=dx/length,dy/length
         d.add(Polygon([ex,ey,ex-ax*6-ay*3,ey-ay*6+ax*3,ex-ax*6+ay*3,ey-ay*6-ax*3],fillColor=colors.white if kind=='implements' else GRAY,strokeColor=GRAY,strokeWidth=.7))
-        if label:d.add(String((sx+ex)/2+(15 if abs(dx)<abs(dy) else 0),(sy+ey)/2+6,label,fontName='KR',fontSize=6.5,textAnchor='middle',fillColor=GRAY))
+        if label:
+            lx=(sx+ex)/2+(15 if abs(dx)<abs(dy) else 0);ly=(sy+ey)/2+6
+            if abs(dy)<1 and pdfmetrics.stringWidth(label,'KR',6.5)>abs(ex-sx)-2:
+                ly=max(y+h,v+bh)+3
+            d.add(String(lx,ly,label,fontName='KR',fontSize=6.5,textAnchor='middle',fillColor=GRAY))
     return d
 
 def pattern_diagram(index):
