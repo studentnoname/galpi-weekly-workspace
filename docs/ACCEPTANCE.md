@@ -1,5 +1,7 @@
 # 수용 기준과 실행 근거
 
+교수 열람용 실행 결과 요약과 실제 배포·영상 검증 항목은 [공개 실행 근거](evidence/verification.json)에 포함한다. 원래 실행 시각과 로컬·실제 배포 검사의 차이를 보존하며 새로 실행했다고 표시하지 않는다.
+
 로컬 자동화 결과는 `output/test-results/{unit,rules,e2e}.json`, 화면은 `output/screenshots/`, 실패 시 브라우저 trace·영상·추가 화면은 `test-results/`에 생성된다. GitHub Actions가 같은 흐름을 재현하고 증거를 Artifact로 보존한다.
 
 2026.12.15 기존 실제 Firebase 검증 22단계는 `output/test-results/cloud.json`에 기록했다. 이후 JCloud 검사를 실패·충돌·보관·달력까지 확장해 38단계가 연속 두 번 통과했으며 최신 결과는 `cloud-jcloud.json`이다. 별도 외부 로그인 화면 검사 16개도 통과했다. [실제 연결 검증 범위](FIREBASE_VERIFICATION.md)를 참고한다. 빌드·단위 23개·Rules 25개·전체 E2E 8개를 재검증했으며 E2E는 스크롤바를 숨기지 않고 320×480·320×844·351×844·390×844·640×844·820×1180·1280×900 달력을 검사한다. 실제 Claude 검토는 `reviews/CLAUDE_REVIEW.md`, 종합 결과는 `verification.json`을 따른다.

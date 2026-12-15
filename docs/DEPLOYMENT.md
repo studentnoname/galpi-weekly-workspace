@@ -55,4 +55,4 @@ SSH는 로컬 키를 사용한다. 키 내용은 로그·보고서·Git에 넣�
 - [x] 채점용 이메일 계정 별도 생성·Firebase 인증 확인. 로그인 정보는 `output/private/grading-login.json`에만 보관하며 Git·ZIP에서 제외한다.
 - [ ] 채점 계정을 LMS에서 제공하고 서비스와 계정을 채점 기간 동안 유지.
 
-현재 확인된 실행 결과는 `WORK_STATUS.md`와 `ACCEPTANCE.md`를 따른다. 화면 표시만으로 인수 완료라고 기록하지 않는다.
+교수 확인 경로: [제출물 4종·채점 기준 대조](SUBMISSION.md), [공개 실행 근거](evidence/verification.json), [실제 시연 영상](demo/galpi-jcloud-demo.mp4). 현재 확인된 실행 결과는 `WORK_STATUS.md`와 `ACCEPTANCE.md`를 따른다. 화면 표시만으로 인수 완료라고 기록하지 않는다.

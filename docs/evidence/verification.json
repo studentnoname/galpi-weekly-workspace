@@ -1,0 +1,639 @@
+{
+  "publishedAt": "2026-12-15T14:14:20.900835+00:00",
+  "purpose": "Public evidence inside the GitHub deliverable; copied or summarized from actual recorded executions, not new test executions",
+  "runtimeReferenceCommit": "884073bc74de521716bc4997a9347db12da6f516",
+  "localTests": {
+    "unit": {
+      "startTimeUnixMs": 1797339523713,
+      "passed": 23,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Korean calendar date rules changes date at Korean midnight",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules finds Monday for 2026-11-16",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules finds Monday for 2026-11-22",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules finds Monday for 2027-01-01",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules finds Monday for 2024-03-01",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules counts calendar dates across years and leap days",
+          "status": "passed"
+        },
+        {
+          "name": "Korean calendar date rules uses replaceable weekly and past range strategies",
+          "status": "passed"
+        },
+        {
+          "name": "text validation and v1.4 history folding rejects whitespace and trims valid content",
+          "status": "passed"
+        },
+        {
+          "name": "text validation and v1.4 history folding rejects excess text",
+          "status": "passed"
+        },
+        {
+          "name": "text validation and v1.4 history folding keeps 90 characters open and folds 91, including spaces",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration executes create, toggle and edit through Command with Repository and State",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration does not create history when saving unchanged content",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration detects stale revisions and preserves the newest content",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration unchecks only via checkbox operation and preserves content",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration rejects all changes to archived tasks and preserves history",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration unsubscribes observers and stops receiving updates",
+          "status": "passed"
+        },
+        {
+          "name": "task lifecycle and actual pattern collaboration Decorator forwards success and errors without logging private content",
+          "status": "passed"
+        },
+        {
+          "name": "weekly plans and workspace Facade enforces six unique active colors per week and reuses archived colors",
+          "status": "passed"
+        },
+        {
+          "name": "weekly plans and workspace Facade keeps linked tasks when their plan is archived",
+          "status": "passed"
+        },
+        {
+          "name": "weekly plans and workspace Facade does not produce task history for weekly solution changes",
+          "status": "passed"
+        },
+        {
+          "name": "weekly plans and workspace Facade finds most recent nonarchived past work across weeks without copying",
+          "status": "passed"
+        },
+        {
+          "name": "weekly plans and workspace Facade opens today even when its only task is completed",
+          "status": "passed"
+        },
+        {
+          "name": "Claude F-10 repository contract regressions checks linked week, reports missing records, and updates the archive timestamp",
+          "status": "passed"
+        }
+      ]
+    },
+    "rules": {
+      "startTimeUnixMs": 1797341419834,
+      "passed": 25,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "owner boundary and schema validation allows owner creation and read",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation allows multiline content while rejecting whitespace-only newlines",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects unauthenticated and other-account reads and writes",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"text\":\"\"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"text\":\"   \"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"status\":\"invalid\"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"revision\":2}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"historyCount\":1}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"extra\":\"field\"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"weeklyItemId\":\"missing\",\"weeklyTitleSnapshot\":\"없는 계획\"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"completedAt\":{\"type\":\"firestore/timestamp/1.0\",\"seconds\":1797341420,\"nanoseconds\":634000000}}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"createdAt\":{\"type\":\"firestore/timestamp/1.0\",\"seconds\":0,\"nanoseconds\":0}}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects invalid create fields {\"date\":\"not-a-date\"}",
+          "status": "passed"
+        },
+        {
+          "name": "owner boundary and schema validation rejects physical deletion",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion rejects content edit without paired history",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion rejects standalone and forged history",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion allows atomic edit, keeps completion, and rejects edits/deletion of history",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion rejects simultaneous content/completion changes",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion blocks stale revision overwrite and archived edits",
+          "status": "passed"
+        },
+        {
+          "name": "atomic immutable task history and completion rejects altering immutable connection or date while toggling",
+          "status": "passed"
+        },
+        {
+          "name": "weekly color registry and archive integrity creates and changes a plan without task history",
+          "status": "passed"
+        },
+        {
+          "name": "weekly color registry and archive integrity rejects plan creation without a registry claim",
+          "status": "passed"
+        },
+        {
+          "name": "weekly color registry and archive integrity allows only one concurrent claim for a color",
+          "status": "passed"
+        },
+        {
+          "name": "weekly color registry and archive integrity preserves linked work on plan archive and frees its color",
+          "status": "passed"
+        },
+        {
+          "name": "weekly color registry and archive integrity rejects deleting a live color claim and foreign registry access",
+          "status": "passed"
+        }
+      ]
+    },
+    "e2e": {
+      "passed": 8,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "FR-01/02: login errors, empty first page, weekly plan and calendar",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:30:37.238Z"
+            }
+          ]
+        },
+        {
+          "name": "FR-04/05/06/07: unlinked task, two edits, completion persistence and archive",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:30:42.853Z"
+            }
+          ]
+        },
+        {
+          "name": "FR-02/07: six active colors, unavailable swatches, archive and color reuse",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:30:47.263Z"
+            }
+          ]
+        },
+        {
+          "name": "FR-03/05 and AT-07: reference panels, 90-character folding and accessible layouts",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:30:52.241Z"
+            }
+          ]
+        },
+        {
+          "name": "FR-08/09: live synchronization and stale edit conflict preserve both inputs",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:31:17.484Z"
+            }
+          ]
+        },
+        {
+          "name": "FR-09: network failure keeps draft and retry saves after reconnect",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:31:21.731Z"
+            }
+          ]
+        },
+        {
+          "name": "Claude F-01/F-06: plan retry saves the latest draft after a failed write",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:31:44.169Z"
+            }
+          ]
+        },
+        {
+          "name": "Claude F-02: an unsaved task draft survives the Korean midnight boundary",
+          "passed": true,
+          "results": [
+            {
+              "status": "passed",
+              "startTime": "2026-12-15T13:31:55.936Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "jcloudFunctional": {
+    "timestamp": "2026-12-15T13:18:20.346Z",
+    "project": "galpi-weekly-20261116",
+    "frontend": "http://s.jedutools.io:21145/",
+    "backend": "real Firebase Authentication and Firestore",
+    "status": "passed",
+    "results": [
+      {
+        "check": "temporary real accounts",
+        "status": "passed"
+      },
+      {
+        "check": "JCloud external frontend",
+        "status": "passed"
+      },
+      {
+        "check": "invalid password rejected",
+        "status": "passed"
+      },
+      {
+        "check": "real account UI login",
+        "status": "passed"
+      },
+      {
+        "check": "weekly plan cloud save",
+        "status": "passed"
+      },
+      {
+        "check": "linked daily task cloud save",
+        "status": "passed"
+      },
+      {
+        "check": "completion cloud save",
+        "status": "passed"
+      },
+      {
+        "check": "atomic edit history preserves completion",
+        "status": "passed"
+      },
+      {
+        "check": "reload persistence",
+        "status": "passed"
+      },
+      {
+        "check": "independent authenticated server read",
+        "status": "passed"
+      },
+      {
+        "check": "logout and protected reload",
+        "status": "passed"
+      },
+      {
+        "check": "second account UI isolation",
+        "status": "passed"
+      },
+      {
+        "check": "other account: direct document reads denied",
+        "status": "passed"
+      },
+      {
+        "check": "other account: collection queries denied",
+        "status": "passed"
+      },
+      {
+        "check": "other account: valid task update denied",
+        "status": "passed"
+      },
+      {
+        "check": "unauthenticated: direct document reads denied",
+        "status": "passed"
+      },
+      {
+        "check": "unauthenticated: collection queries denied",
+        "status": "passed"
+      },
+      {
+        "check": "unauthenticated: valid task update denied",
+        "status": "passed"
+      },
+      {
+        "check": "owner data unchanged and fresh session reads persisted data",
+        "status": "passed"
+      },
+      {
+        "check": "same valid update accepted for owner",
+        "status": "passed"
+      },
+      {
+        "check": "concurrent same-account sessions ready",
+        "status": "passed"
+      },
+      {
+        "check": "empty input validation on deployed UI",
+        "status": "passed"
+      },
+      {
+        "check": "first live session keeps a draft while editing",
+        "status": "passed"
+      },
+      {
+        "check": "peer live session saves a newer cloud value",
+        "status": "passed"
+      },
+      {
+        "check": "first live session preserves its draft after the peer save",
+        "status": "passed"
+      },
+      {
+        "check": "deployed stale edit preserves draft and shows latest cloud value",
+        "status": "passed"
+      },
+      {
+        "check": "deployed conflict rebase saves and synchronizes",
+        "status": "passed"
+      },
+      {
+        "check": "deployed offline save failure preserves the draft",
+        "status": "passed"
+      },
+      {
+        "check": "deployed retry after reconnect saves and synchronizes",
+        "status": "passed"
+      },
+      {
+        "check": "deployed plan archive preserves linked work and removes its option",
+        "status": "passed"
+      },
+      {
+        "check": "deployed task archive is read only and preserves all history",
+        "status": "passed"
+      },
+      {
+        "check": "real rules reject owner mutation of archived task without changing it",
+        "status": "passed"
+      },
+      {
+        "check": "deployed calendar 320x480 targets and accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "deployed calendar 390x844 targets and accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "deployed calendar 820x1180 targets and accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "deployed calendar 1280x900 targets and accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "cleanup temporary account 1 and documents",
+        "status": "passed"
+      },
+      {
+        "check": "cleanup temporary account 2 and documents",
+        "status": "passed"
+      }
+    ],
+    "originalRecordSha256": "f81a21ee57c1ee0644a227e4e76c227947c75eb464144a949fc19c7cc4d06dd6"
+  },
+  "jcloudInterface": {
+    "timestamp": "2026-12-15T13:14:48.648Z",
+    "status": "passed",
+    "release": "20261215T131404Z",
+    "frontend": "http://s.jedutools.io:21145/",
+    "indexSha256": "27b3375da773c00f367f0705cc68db762c962e7b8b89544355af77e722d97324",
+    "actualDevices": false,
+    "checks": [
+      {
+        "check": "external index matches current production build",
+        "status": "passed"
+      },
+      {
+        "check": "asset /assets/index-BIgeVXWQ.js",
+        "status": "passed"
+      },
+      {
+        "check": "asset /assets/firebase-auth-BcuzdvA8.js",
+        "status": "passed"
+      },
+      {
+        "check": "asset /assets/firebase-core-CN7Ukp-8.js",
+        "status": "passed"
+      },
+      {
+        "check": "asset /assets/index-Cn8b1JUV.css",
+        "status": "passed"
+      },
+      {
+        "check": "sensitive path denied: .env.production.local",
+        "status": "passed"
+      },
+      {
+        "check": "sensitive path denied: [private key filename omitted]",
+        "status": "passed"
+      },
+      {
+        "check": "only mandatory email/password login is present and usable",
+        "status": "passed"
+      },
+      {
+        "check": "desktop has no horizontal overflow",
+        "status": "passed"
+      },
+      {
+        "check": "desktop login accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "mobile-320 has no horizontal overflow",
+        "status": "passed"
+      },
+      {
+        "check": "mobile-320 login accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "mobile has no horizontal overflow",
+        "status": "passed"
+      },
+      {
+        "check": "mobile login accessibility",
+        "status": "passed"
+      },
+      {
+        "check": "tablet has no horizontal overflow",
+        "status": "passed"
+      },
+      {
+        "check": "tablet login accessibility",
+        "status": "passed"
+      }
+    ],
+    "originalRecordSha256": "9f3e319ffc6e86667c696a02f53e7dfbdc977743e7375f9bbe64fc5901f312df"
+  },
+  "demonstration": {
+    "timestamp": "2026-12-15T13:53:11.817Z",
+    "status": "passed",
+    "frontend": "http://s.jedutools.io:21145/",
+    "backend": "real Firebase Authentication and Firestore",
+    "results": [
+      {
+        "check": "JCloud connection and email login",
+        "status": "passed"
+      },
+      {
+        "check": "weekly plan creation",
+        "status": "passed"
+      },
+      {
+        "check": "daily task creation and completion",
+        "status": "passed"
+      },
+      {
+        "check": "edit preserves completion and history",
+        "status": "passed"
+      },
+      {
+        "check": "empty input validation",
+        "status": "passed"
+      },
+      {
+        "check": "positive control for archive write rejection",
+        "status": "passed"
+      },
+      {
+        "check": "archive is read only and rules reject mutation",
+        "status": "passed"
+      },
+      {
+        "check": "one sentence architecture explanation",
+        "status": "passed"
+      },
+      {
+        "check": "disposable account and document cleanup",
+        "status": "passed"
+      }
+    ],
+    "durationSeconds": 119.88,
+    "videoCodec": "H.264 / MP4",
+    "size": "1280x800",
+    "audio": "none; Korean captions",
+    "publicUrl": "https://github.com/studentnoname/galpi-weekly-workspace/blob/main/docs/demo/galpi-jcloud-demo.mp4",
+    "sha256": "4dd834659089a75f6a12fb3580613dddbcda728808bcbb5b19e537f0af1e08b8",
+    "publicAccess": {
+      "timestamp": "2026-12-15T14:02:31.460Z",
+      "pageHttp": 200,
+      "rawHttp": 200,
+      "anonymous": true,
+      "sha256": "4dd834659089a75f6a12fb3580613dddbcda728808bcbb5b19e537f0af1e08b8",
+      "matchesLocal": true
+    },
+    "originalRecordSha256": "6349038639322df3227a2f1c08ae695398a51db9855c4ed597141b407f9ca056"
+  },
+  "ci": {
+    "timestamp": "2026-12-15T14:08:52.144Z",
+    "status": "passed",
+    "repository": "studentnoname/galpi-weekly-workspace",
+    "branch": "main",
+    "commit": "884073bc74de521716bc4997a9347db12da6f516",
+    "pr": 3,
+    "merged": true,
+    "mergeCommit": "9ab4340c90ac8f4770b95401a2188821b88db175",
+    "prHead": "0643be1cd3b0b1bd27715bb5fda5346d5cd092e6",
+    "premergeChecks": [
+      {
+        "id": 49557098880,
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/studentnoname/galpi-weekly-workspace/actions/runs/49557098880",
+        "head": "0643be1cd3b0b1bd27715bb5fda5346d5cd092e6"
+      },
+      {
+        "id": 49557085089,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/studentnoname/galpi-weekly-workspace/actions/runs/49557085089",
+        "head": "0643be1cd3b0b1bd27715bb5fda5346d5cd092e6"
+      }
+    ],
+    "runs": [
+      {
+        "id": 49558263832,
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/studentnoname/galpi-weekly-workspace/actions/runs/49558263832",
+        "head": "884073bc74de521716bc4997a9347db12da6f516"
+      }
+    ]
+  },
+  "limitations": [
+    "Manual physical-device tests were not performed; viewport and two-context tests are identified separately.",
+    "Core implementation preceded feature-by-feature Claude reviews; the reviews were retrospective.",
+    "Core code, tests and report generator were authored with Codex; actual user contributions are separately documented."
+  ]
+}

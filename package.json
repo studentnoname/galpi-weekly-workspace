@@ -17,8 +17,7 @@
     "emulators": "node scripts/firebase-cli.mjs emulators:start --only auth,firestore --project demo-weekly-workspace",
     "seed": "node scripts/seed-emulator.mjs",
     "check": "npm run build && npm test",
-    "report": "python scripts/generate-report.py",
-    "package:submission": "node scripts/package-submission.mjs"
+    "report": "python scripts/generate-report.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

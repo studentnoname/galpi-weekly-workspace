@@ -61,13 +61,13 @@ GitHub Actions는 Node 24·Java 21로 빌드·단위·Rules·E2E를 수행하고
 - [Claude 검토 결과](docs/reviews/CLAUDE_REVIEW.md): Opus 5.5 실제 검토·지적 반영·재검증. 원래 기능별 순차 검토와 이번 사후 검토를 구분합니다.
 - `npm run report`: PDF 보고서 생성. Python 3와 `pip install reportlab pillow`가 필요합니다.
 - 제출용 1~3분 영상은 JCloud 실제 앱을 녹화하고 열람 가능한 링크로 제공합니다.
-- `npm run package:submission`: 소스·문서·증거·빌드 결과를 제출용 ZIP으로 구성.
+- 제출물은 GitHub 저장소·JCloud 배포 정보·보고서 PDF·1~3분 시연 영상 네 가지입니다. [채점 기준별 확인 경로](docs/SUBMISSION.md)와 [공개 실행 근거](docs/evidence/verification.json)를 저장소에서 확인할 수 있습니다.
 
 ## 실제 리소스와 완료 범위
 
 GitHub: https://github.com/studentnoname/galpi-weekly-workspace
 
-공개 저장소의 `main`이 최신 제출 구현입니다. PR #3과 `feature/complete-workspace`에는 구현·검토 이력이 남아 있습니다. 최종 제출 SHA는 ZIP의 manifest와 LMS 입력문에 기록합니다.
+공개 저장소의 `main`이 최신 제출 구현입니다. PR #3과 `feature/complete-workspace`에는 구현·검토 이력이 남아 있습니다. 최종 제출 SHA는 GitHub main의 최신 커밋과 보고서의 배포·제출 정보에서 직접 확인합니다. 추가 압축파일이나 별도 입력문은 제출하지 않습니다.
 
 Firebase: `galpi-weekly-20261116`, 웹 앱과 서울 Firestore 생성. 실서비스 진행 상태는 [배포 안내](docs/DEPLOYMENT.md)에 기록합니다.
 

@@ -24,29 +24,16 @@ Google 로그인(앱·설정 모드·관련 검사), HTTP 전면 로그인 차�
 - 이번에는 정적 빌드만 교체하고 Nginx 설정은 유지했다. 직전 릴리스와 업로드 압축파일은 롤백용으로 유지한다. 과거 미사용 릴리스·업로드 정리 이력과 구분한다.
 - HTTP 페이지 전송은 암호화되지 않는다. 명세에 HTTPS가 필수라는 뜻으로 설명하지 않는다.
 
-## 사용자 최종 제출 작업
+## 현재 제출 범위와 확인 경로
 
-1. 최종 main SHA·공개 영상 링크·PDF를 생성된 LMS 입력문에서 확인하고 LMS에 입력한다.
-2. 비공개 채점 계정 정보를 LMS에만 전달하고 서비스와 계정을 채점 기간 동안 유지한다.
-3. 이름·학번·팀 구성은 사용자 요청으로 미표기한다. 실제 LMS 제출 버튼은 사용자가 직접 확인해 실행한다.
+제출물은 GitHub 저장소·JCloud 배포 정보·보고서 PDF·1~3분 영상 네 가지다. [제출물·채점 기준 확인표](SUBMISSION.md)에서 각 항목의 위치를 확인한다. 실제 공개 가능한 검사 결과는 저장소의 docs/evidence/verification.json에 보존한다. 최종 SHA는 GitHub main과 PDF에 직접 기재하며 다른 산출물에 의존하지 않는다.
 
-수동 휴대폰·태블릿 검사는 하지 않은 한계이며 자동화 viewport 검사와 구분한다. 원래 기능별 순차 검토 전에 전체 구현이 진행된 사실은 사후 검토로 바뀌지 않는다.
+- GitHub: 공개 main, PR #3 병합·코드·테스트·Rules·실제 Claude 검토 기록.
+- JCloud: http://s.jedutools.io:21145/ . 채점 ID·비밀번호는 배포 정보와 함께 LMS에서만 전달한다.
+- PDF: output/pdf/galpi-report.pdf. 이름·학번·팀 구성은 사용자 요청으로 미표기한다.
+- 영상: docs/demo/galpi-jcloud-demo.mp4, 1분59.88초 실제 JCloud 자동 조작·한국어 자막·무음, 비로그인 열람 확인.
 
-## 기존 원격 리소스
-
-- GitHub 공개 저장소: https://github.com/studentnoname/galpi-weekly-workspace
-- 최종 제출 브랜치: `main`, 구현 이력: `feature/complete-workspace`, [PR #3](https://github.com/studentnoname/galpi-weekly-workspace/pull/3), 기본 브랜치: `main`. 반영·검사 상태는 PR과 Actions의 해당 커밋 기록을 따른다.
-- Firebase: `galpi-weekly-20261116`, 실제 Rules 배포 유지.
-
-로컬 실행·에뮬레이터는 README의 기존 명령을 따른다. SSH 개인키·환경 파일은 Git과 배포 업로드에서 제외한다.
-
-## 현재 제출 자료
-
-- `output/pdf/galpi-report.pdf`: 실제 검사·Claude 검토·JCloud 실행·실제 기여·패턴 관계도와 검사명을 반영한 보고서. 이름·학번·팀 구성만 미표기한다. 페이지 수·해시·시각 검증은 `output/test-results/report.json`을 따른다.
-- `output/submission/galpi-submission.zip`: 최종 main 소스·빌드·보고서·영상·검증 JSON. manifest의 sourceCommit·workingTreeDirty와 개별 검증 JSON으로 생성 당시 상태를 확인한다. LMS에 실제 제출했다는 뜻은 아니다.
-- `docs/demo/galpi-jcloud-demo.mp4`: 실제 JCloud 앱의 1분 59.88초 자막 영상. 시연용 임시 계정과 데이터 정리 완료. 공개 main에 포함해 비로그인 열람·다운로드를 제공한다.
-- 채점용 로그인 정보는 `output/private/grading-login.json`에만 보관하며 Git·ZIP에는 포함하지 않는다.
-- PDF 검사 렌더링과 Python 캐시 일부는 이전 삭제 시도가 자동 안전 검토의 blocked by policy로 차단돼 로컬에 남아 있다. 우회 삭제하지 않았으며 제출 ZIP에서 제외한다.
+사용자가 최종 LMS 제출을 직접 진행한다. 과거 생성한 ZIP과 비공개 입력문은 제출 대상에서 제외하고 생성·갱신하지 않는다. 원래 순차 개발 미준수와 수동 실기기 검사·본인 코드 이해 확인의 한계는 사실대로 유지한다.
 
 ## 사용하지 않는 파일 정리
 
@@ -69,4 +56,4 @@ Git 과거 객체 146개를 검사한 뒤 사용자 요청으로 저장소를 �
 
 ## 2026.12.15 사용자 최종 검토 반영
 
-실제 JCloud 시연 MP4(1분 59.88초·한국어 자막·무음)를 docs/demo에 준비했다. 본인 정보 세 항목은 요청대로 미표기한다. 보고서의 초안 표현·마감일·오래된 외부 로그인 상태·반복된 실기기 미완료 열을 정리하고, 실제 사용자 기여와 AI 코드 작성, 패턴 관계·실제 검사명, 배포 구성·보관 이유·화면 컨테이너 한계를 반영했다. 원래 순차 개발 절차는 소급해서 충족했다고 기재하지 않는다. main 병합·Actions·공개 영상 링크와 최종 PDF·ZIP 확인 결과는 output/test-results의 최신 JSON을 따른다. LMS 제출 버튼과 채점 계정 정보의 비공개 전달은 사용자가 확인한다.
+실제 JCloud 시연 MP4(1분 59.88초·한국어 자막·무음)를 docs/demo에 준비했다. 본인 정보 세 항목은 요청대로 미표기한다. 보고서의 초안 표현·마감일·오래된 외부 로그인 상태·반복된 실기기 미완료 열을 정리하고, 실제 사용자 기여와 AI 코드 작성, 패턴 관계·실제 검사명, 배포 구성·보관 이유·화면 컨테이너 한계를 반영했다. 원래 순차 개발 절차는 소급해서 충족했다고 기재하지 않는다. main 병합·Actions·공개 영상 링크와 검증 근거는 docs/evidence/verification.json 및 Actions에서 확인한다. 최종 PDF를 제출하며 추가 ZIP은 제출 대상에서 제외한다. LMS 제출 버튼과 채점 계정 정보의 비공개 전달은 사용자가 확인한다.
