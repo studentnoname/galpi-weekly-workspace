@@ -48,8 +48,7 @@ import {
   type Workspace,
 } from '../domain/model';
 import { db, FirebaseAuthAdapter } from '../infrastructure/firebase';
-import { FirestoreWorkspaceRepository } from '../infrastructure/firestore-repository';
-import { LoggingRepository } from '../infrastructure/logging-repository';
+import { FirestoreRepositoryCreator } from '../infrastructure/repository-factory';
 import {
   Brand,
   CalendarPicker,
@@ -61,7 +60,8 @@ import {
 } from './components';
 const auth = new FirebaseAuthAdapter(),
   executor = new CommandExecutor(),
-  facade = new DailyWorkspaceFacade();
+  facade = new DailyWorkspaceFacade(),
+  repositoryCreator = new FirestoreRepositoryCreator(db);
 type Page = 'today' | 'weekly' | 'archive';
 export function App() {
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
@@ -153,10 +153,7 @@ function Login() {
   );
 }
 function WorkspaceApp({ account }: { account: Account }) {
-  const repository = useMemo(
-    () => new LoggingRepository(new FirestoreWorkspaceRepository(db, account.uid)),
-    [account.uid],
-  );
+  const repository = useMemo(() => repositoryCreator.create(account.uid), [account.uid]);
   const [data, setData] = useState<Workspace>(EMPTY_WORKSPACE),
     [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null),
