@@ -5,15 +5,11 @@ export default defineConfig({
   workers: 1,
   timeout: 45000,
   expect: { timeout: 10000 },
-  reporter: [
-    ['list'],
-    ['html', { open: 'never' }],
-    ['json', { outputFile: 'output/test-results/e2e.json' }],
-  ],
+  reporter: [['list'], ['json', { outputFile: 'output/test-results/e2e.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:5173',
     trace: 'retain-on-failure',
-    video: 'on',
+    video: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

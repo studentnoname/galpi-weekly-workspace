@@ -10,7 +10,9 @@ import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { AppError } from '../domain/model';
 import type { AuthPort } from '../application/ports';
 const configured = Boolean(import.meta.env.VITE_FIREBASE_PROJECT_ID);
-export const emulatorMode = import.meta.env.VITE_USE_EMULATORS === 'true' || !configured;
+export const emulatorMode =
+  import.meta.env.VITE_USE_EMULATORS === 'true' || (import.meta.env.DEV && !configured);
+if (!emulatorMode && !configured) throw new Error('Firebase production configuration is missing.');
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'demo-api-key',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'demo-weekly-workspace.firebaseapp.com',

@@ -84,7 +84,7 @@ users/{uid}
 - 적용 전후: 화면의 Firebase 의존을 저장 포트 의존으로 변경했다.
 - 핵심 코드: `constructor(private repo: WorkspaceRepository, ...)`, `return this.repo.editTask(...)`.
 - 검증: 같은 명령을 메모리 구현으로 단위 테스트하고 Firestore 구현을 Rules 테스트로 실제 호출한다.
-- 한계: 메모리 구현은 보안 규칙 대체물이 아니다. 날짜 연결의 모든 서버 조건을 복제하지 않는다.
+- 한계: 메모리 구현은 보안 규칙 대체물이 아니다. 서버 시각과 동시 요청의 보안 검증은 별도로 확인한다.
 
 ### DP-02 Adapter
 

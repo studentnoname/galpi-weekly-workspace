@@ -4,7 +4,7 @@ import {
   Archive,
   ArrowRight,
   CalendarDays,
-  CalendarClock,
+  CalendarArrowLeft,
   Check,
   CheckCheck,
   ChevronLeft,
@@ -47,7 +47,7 @@ import {
   type WeeklyItem,
   type Workspace,
 } from '../domain/model';
-import { db, emulatorMode, FirebaseAuthAdapter } from '../infrastructure/firebase';
+import { db, FirebaseAuthAdapter } from '../infrastructure/firebase';
 import { FirestoreWorkspaceRepository } from '../infrastructure/firestore-repository';
 import { LoggingRepository } from '../infrastructure/logging-repository';
 import {
@@ -95,84 +95,60 @@ function Login() {
   };
   return (
     <main className="login-layout">
-      <section className="login-intro">
+      <form className="login-form" onSubmit={login} aria-label="로그인">
+        <h1 className="sr-only">갈피 로그인</h1>
         <Brand large />
-        <div className="login-message">
-          <p className="login-kicker mono">WEEKLY PLANS / DAILY STEPS</p>
-          <h1>
-            한 주의 계획,
-            <br />
-            오늘의 한 걸음<span>.</span>
-          </h1>
-          <div className="bookmark-art" aria-hidden="true">
-            <div />
-            <div />
-            <div />
-          </div>
+        <label className="login-field">
+          <Mail size={19} />
+          <span className="sr-only">이메일</span>
+          <input
+            type="email"
+            name="email"
+            autoComplete="username"
+            placeholder="이메일"
+            aria-label="이메일"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={busy}
+          />
+        </label>
+        <label className="login-field">
+          <LockKeyhole size={19} />
+          <span className="sr-only">비밀번호</span>
+          <input
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="비밀번호"
+            aria-label="비밀번호"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={busy}
+          />
+        </label>
+        {error != null && (
+          <p className="login-error" role="alert">
+            <AlertCircle size={18} />
+            {errorMessage(error)}
+          </p>
+        )}
+        <div className="login-submit">
+          <button
+            className="icon-button primary login-arrow"
+            type="submit"
+            title="로그인"
+            aria-label="로그인"
+            disabled={busy}
+          >
+            {busy ? <span className="spinner" /> : <ArrowRight size={25} />}
+            <span className="tooltip" aria-hidden="true">
+              로그인
+            </span>
+          </button>
         </div>
-        <p className="login-caption">주간 계획과 일일 작업 관리</p>
-      </section>
-      <section className="login-panel">
-        <form className="login-form" onSubmit={login}>
-          <div className="form-mark">
-            <Square size={20} />
-            <span className="mono">01 / SIGN IN</span>
-          </div>
-          <h2>나의 작업 공간으로</h2>
-          <label className="login-field">
-            <Mail size={19} />
-            <span className="sr-only">이메일</span>
-            <input
-              type="email"
-              name="email"
-              autoComplete="username"
-              placeholder="이메일"
-              aria-label="이메일"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={busy}
-            />
-          </label>
-          <label className="login-field">
-            <LockKeyhole size={19} />
-            <span className="sr-only">비밀번호</span>
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              placeholder="비밀번호"
-              aria-label="비밀번호"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={busy}
-            />
-          </label>
-          {error != null && (
-            <p className="login-error" role="alert">
-              <AlertCircle size={18} />
-              {errorMessage(error)}
-            </p>
-          )}
-          <div className="login-submit">
-            <span className="mono">{emulatorMode ? 'LOCAL TEST' : 'PRIVATE WORKSPACE'}</span>
-            <button
-              className="icon-button primary login-arrow"
-              type="submit"
-              title="로그인"
-              aria-label="로그인"
-              disabled={busy}
-            >
-              {busy ? <span className="spinner" /> : <ArrowRight size={25} />}
-              <span className="tooltip" aria-hidden="true">
-                로그인
-              </span>
-            </button>
-          </div>
-        </form>
-        <span className="login-foot mono">A LITTLE MORE CLEAR. EVERY DAY.</span>
-      </section>
+      </form>
     </main>
   );
 }
@@ -258,13 +234,18 @@ function WorkspaceApp({ account }: { account: Account }) {
   const weekday = new Intl.DateTimeFormat('ko-KR', { weekday: 'long', timeZone: 'UTC' }).format(
     new Date(`${today}T00:00:00Z`),
   );
+  if (loading && !loadError && !initialized.current)
+    return (
+      <main className="boot">
+        <Skeleton />
+      </main>
+    );
   return (
     <div className="app-layout">
       <a className="skip-link" href="#content">
         본문으로 이동
       </a>
       <aside className="sidebar">
-        <Brand />
         <nav aria-label="주 메뉴">
           <IconButton
             icon={Sun}
@@ -289,24 +270,10 @@ function WorkspaceApp({ account }: { account: Account }) {
           />
           <IconButton icon={LogOut} label="로그아웃" onClick={signOut} />
         </nav>
-        <div className="sidebar-line" />
-        <span className="sidebar-year mono">{today.slice(0, 4)}</span>
       </aside>
       <div className="workspace-shell">
-        <header className="topbar">
-          <span className="topbar-title">
-            {page === 'today' ? '오늘 작업' : page === 'weekly' ? '주간 계획' : '보관함'}
-          </span>
-          <div className="topbar-account">
-            <span>{account.email}</span>
-            <span className="account-dot" />
-          </div>
-        </header>
         <main id="content" className="workspace">
           <div className="page-heading">
-            <div className="heading-label mono">
-              {page === 'archive' ? 'ARCHIVE' : `${today.slice(0, 4)} / ${today.slice(5, 7)}`}
-            </div>
             {page === 'today' ? (
               <div className="date-heading">
                 <h1>{shortDate(today)}</h1>
@@ -320,7 +287,7 @@ function WorkspaceApp({ account }: { account: Account }) {
                     onClick={() => setShowSolution(!showSolution)}
                   />
                   <IconButton
-                    icon={CalendarClock}
+                    icon={CalendarArrowLeft}
                     label="최근 과거 작업"
                     aria-expanded={showPast}
                     className={showPast ? 'tool-active' : ''}
@@ -427,7 +394,7 @@ function WorkspaceApp({ account }: { account: Account }) {
                         <section className="reference-panel">
                           <div className="section-title">
                             <Lightbulb size={17} />
-                            <h2>이번 주 해결 방법</h2>
+                            <h2 className="sr-only">이번 주 해결 방법</h2>
                             <span className="mono">
                               {String(view.currentPlans.length).padStart(2, '0')}
                             </span>
@@ -455,8 +422,8 @@ function WorkspaceApp({ account }: { account: Account }) {
                       {showPast && (
                         <section className="reference-panel">
                           <div className="section-title">
-                            <CalendarClock size={17} />
-                            <h2>최근 과거 작업</h2>
+                            <CalendarArrowLeft size={17} />
+                            <h2 className="sr-only">최근 과거 작업</h2>
                           </div>
                           {view.previous ? (
                             <>
@@ -488,12 +455,7 @@ function WorkspaceApp({ account }: { account: Account }) {
                       )}
                     </div>
                   )}
-                  <TaskComposer
-                    key={today}
-                    today={today}
-                    plans={view.currentPlans}
-                    repository={repository}
-                  />
+                  <TaskComposer today={today} plans={view.currentPlans} repository={repository} />
                   <div className="task-groups">
                     {renderGroups(view.todayTasks, data.plans, repository, setHistoryId)}
                     {!view.todayTasks.length && (
@@ -615,18 +577,6 @@ function WorkspaceApp({ account }: { account: Account }) {
               )}
             </>
           )}
-          <footer className="workspace-footer">
-            <span className="mono">
-              {page === 'today'
-                ? `${view.todayTasks.filter((t) => t.status === 'completed').length} / ${view.todayTasks.length}`
-                : page === 'weekly'
-                  ? `${String(view.selectedPlans.length).padStart(2, '0')} / 06`
-                  : 'READ ONLY'}
-            </span>
-            <span>
-              갈피<span className="footer-dot">.</span>
-            </span>
-          </footer>
         </main>
       </div>
       {showCalendar && (
@@ -747,7 +697,6 @@ function TaskComposer({
         </label>
         <input
           aria-label="오늘 작업 내용"
-          placeholder="오늘의 한 걸음을 적어 보세요"
           maxLength={10000}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -847,6 +796,7 @@ function TaskRow({
             <textarea
               autoFocus
               aria-label="작업 수정 내용"
+              aria-invalid={Boolean(error) && !(error instanceof ConflictError)}
               maxLength={10000}
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -963,7 +913,6 @@ function PlanComposer({
         <input
           autoFocus
           aria-label="할 일 제목"
-          placeholder="이번 주에 해야 할 일"
           value={title}
           maxLength={120}
           onChange={(e) => setTitle(e.target.value)}
@@ -972,7 +921,7 @@ function PlanComposer({
         />
         <textarea
           aria-label="해결 방법"
-          placeholder="어떤 방법으로 해결할까요?"
+          aria-invalid={Boolean(error) && !(error instanceof ConflictError)}
           value={solution}
           maxLength={10000}
           onChange={(e) => setSolution(e.target.value)}
@@ -1066,7 +1015,7 @@ function PlanRow({
         {palette && (
           <div className="color-palette" role="group" aria-label="계획 색상">
             <div className="palette-heading">
-              <span>색상</span>
+              <span className="sr-only">색상</span>
               <IconButton icon={X} label="색상 선택 닫기" onClick={() => setPalette(false)} />
             </div>
             {COLOR_KEYS.map((key) => {
@@ -1112,6 +1061,7 @@ function PlanRow({
             <input
               autoFocus
               aria-label="할 일 제목 수정"
+              aria-invalid={Boolean(error) && !(error instanceof ConflictError)}
               value={title}
               maxLength={120}
               onChange={(e) => setTitle(e.target.value)}
@@ -1119,6 +1069,7 @@ function PlanRow({
             />
             <textarea
               aria-label="해결 방법 수정"
+              aria-invalid={Boolean(error) && !(error instanceof ConflictError)}
               value={solution}
               maxLength={10000}
               onChange={(e) => setSolution(e.target.value)}
@@ -1157,7 +1108,7 @@ function PlanRow({
         <Failure
           error={error}
           input={editing ? `${title}\n${solution}` : `${plan.title}\n${plan.solution}`}
-          onRetry={() => void perform(retry)}
+          onRetry={() => void (editing ? save() : perform(retry))}
           onRebase={() => {
             if (
               error instanceof ConflictError &&

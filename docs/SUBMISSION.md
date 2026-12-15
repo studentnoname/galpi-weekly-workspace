@@ -6,22 +6,22 @@
 | --- | --- |
 | 과제 | 초급프로젝트 일반 분반 Term Project |
 | 서비스 | 갈피 - 주간 계획과 일일 작업 관리 |
-| 이름 | 본인 확인 후 기입 |
-| 학번 | 확인 필요 |
-| 팀원 | 개인/2인 팀 확인 필요 |
+| 이름 | 미입력 (사용자 요청) |
+| 학번 | 미입력 (사용자 요청) |
+| 팀원 | 미입력 (사용자 요청) |
 | GitHub | https://github.com/studentnoname/galpi-weekly-workspace |
 | 제출 SHA | 최종 업로드 뒤 `git rev-parse HEAD` 결과 기입 |
-| JCloud URL | 배포 주소 확인 필요 |
+| JCloud URL | http://s.jedutools.io:21145/ . 외부 이메일 로그인·저장·재접속 검증 통과. 실제 장치 확인은 별도 |
 | 로그인 | 실제 Firebase 테스트 계정은 LMS에만 제공 |
-| 영상 | `output/demo/galpi-demo.webm` 생성 후 열람 가능한 링크 업로드 |
-| PDF | `output/pdf/galpi-report.pdf` |
-| 제출 ZIP | `output/submission/galpi-submission.zip` |
+| 영상 | JCloud 실제 앱의 1~3분 영상을 녹화하고 열람 가능한 링크 입력 |
+| PDF | 최신 검증 결과를 반영한 초안: `output/pdf/galpi-report.pdf`. 제출자 정보와 최종 제출 전 확인은 남음 |
+| 제출 ZIP | 현재 로컬 작업 사본: `output/submission/galpi-submission.zip`. 생성 시점·커밋·작업 폴더 변경 여부는 내부 manifest 확인, 최종 제출 SHA는 별도 확정 |
 | 마감 | 2026.12.18 23:59 한국 시간 |
 
 ## 제출 전 필수 확인
 
-- [ ] 기능별 지정 Claude 검토·지적 반영·실제 재검증 기록.
-- [ ] JCloud 외부 URL·Firebase 실제 로그인과 저장 검증.
+- [x] 지정 Claude 사후 검토·지적 반영·실제 재검증 기록. 원래 기능별 순차 절차 미준수도 표시했다.
+- [x] JCloud 외부 URL·Firebase 실제 이메일 로그인과 저장 검증.
 - [ ] 실제 PC·휴대폰·태블릿 확인.
 - [ ] 교수 GitHub 열람 권한과 영상 링크 권한.
 - [ ] 이름·학번·팀원·제출 SHA 일치.

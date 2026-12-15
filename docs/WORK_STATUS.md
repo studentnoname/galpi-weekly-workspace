@@ -1,47 +1,62 @@
-# 인계·재개 상태
+# 현재 작업 상태
 
-## 제작한 결과물
+2026.12.15 한국 시간. 사용자 요청에 따라 과제 필수 기능만 남기고 추가 기능을 정리한 뒤 실제 Claude 검토와 수정·재검증을 수행했다.
 
-- 앱: `src/`의 React·TypeScript 구현. 주간 계획·오늘 작업·이력·보관함·충돌·재시도·반응형 화면.
-- 보안: `firestore.rules`, 색상 슬롯과 원자적 이력, UID 소유권. 실제 Firebase 배포 완료.
-- 검증: 단위 22개·Rules 25개·브라우저 6개, GitHub Actions 성공 기록. 상세 결과는 `output/test-results/`와 Actions.
-- 제출 자료: `output/pdf/galpi-report.pdf`, `output/demo/galpi-demo.webm`, `output/submission/galpi-submission.zip`.
-- 문서: README, 구조·8종 패턴, 개발·AI 기록, 검증표, 배포·LMS 안내.
-- 외부 코드 검토: `docs/reviews/FR-01.md`~`FR-09.md` 준비. 실제 지정 Claude 검토는 미수행.
+## 현재 제공 범위
 
-## 원격 위치
+React·TypeScript, 이메일·비밀번호 Firebase Authentication, Cloud Firestore·Security Rules, 주간 계획·최근 과거 기록·오늘 작업·수정 이력·완료 체크·보관·동기화·오류와 충돌 처리, 디자인 패턴 8종을 유지한다.
 
-- 전체 구현 브랜치: https://github.com/studentnoname/galpi-weekly-workspace/tree/feature/complete-workspace
-- 검토용 초안 PR: https://github.com/studentnoname/galpi-weekly-workspace/pull/3
-- 지정 모델 검토 Issue: https://github.com/studentnoname/galpi-weekly-workspace/issues/1
-- 배포·실제 장치 검증 Issue: https://github.com/studentnoname/galpi-weekly-workspace/issues/2
-- Firebase: https://console.firebase.google.com/project/galpi-weekly-20261116/overview
+Google 로그인(앱·설정 모드·관련 검사), HTTP 전면 로그인 차단, 로그인 홍보 문구·장식, 명세 외 화면 문구, 미사용 Docker 배포 대안은 제거했다. Firebase Google 공급자는 비활성화했으며 기존 사용자·데이터는 삭제하지 않았다. 개인 도메인이나 Cloudflare 터널은 설치·구매하지 않았다. Nginx는 기존 JCloud 앱을 제공하는 최소 웹서버로 유지한다.
 
-`main`은 초기 기반 커밋이며 전체 앱은 구현 브랜치·초안 PR에 있다. 지정 외부 검토와 개발자 확인 전까지 병합·최종 완료 처리하지 않았다.
+## 실제 검토와 검사
 
-## 다음에 이어서 할 일
+- Claude Opus 5.5(`claude-opus-5-5`) 실제 전체 정적 검토 2회, 마지막 변경 집중 검토 1회. FR-01~09와 패턴 8종의 코드 판정 통과. 지적 수정·근거·한계는 [검토 기록](reviews/CLAUDE_REVIEW.md).
+- 빌드 통과, 단위 23개·Rules 25개·전체 E2E 8개 통과. 마지막 복사 피드백 수정은 선별 1개 추가 통과.
+- 실제 Firebase 연결 22단계, JCloud 외부 프런트엔드에서도 22단계 통과. 검증용 계정·문서만 생성·정리했으며 사용자 계정은 변경하지 않았다.
+- 최종 JCloud 화면 검사 14개 통과. 1280/390/820px 화면, axe, 빌드 SHA-256 일치와 민감 파일 경로 차단 확인.
+- 파일 정리 후 전체 검사를 재실행하며 최신 결과는 `unit.json`, `rules.json`, `e2e.json`에 유지한다. 종합 결과는 `verification.json`을 따른다.
 
-1. 사용자가 Firebase Authentication에서 시작하기를 눌렀는지 확인한다. 마지막 API 상태는 `404 CONFIGURATION_NOT_FOUND`였다.
-2. 초기화가 끝나면 `node scripts/cloud-setup.mjs auth`로 이메일·비밀번호 공급자를 설정하고 실제 테스트 계정으로 로그인·읽기·쓰기·타인 거절을 검증한다. 비밀번호나 관리자 토큰을 Git·보고서에 기록하지 않는다.
-3. `.env.production.local`에는 새 프로젝트의 웹 앱 설정을 이미 저장했다. Git에서 제외되어 있다. `npm run build`는 이 설정으로 실제 Firebase 대상 정적 파일을 생성한다. 로컬 `npm run dev`는 설정이 없는 development 모드에서 에뮬레이터에 연결한다.
-4. 사용자에게 요청한 JCloud 로그인 주소·배포 방식을 확인하고 새 서비스에 `dist/`를 배포한다. JCloud 접속이나 VM 생성은 아직 수행하지 않았다.
-5. 실제 장치와 외부 URL 검증을 마친 뒤 Issue #2와 문서를 갱신한다.
-6. 지정 Claude 검토와 실제 개발자 재검증을 수행해 Issue #1 및 기능별 기록을 갱신한다.
-7. 학번·팀 구성·교수 열람 권한·영상 업로드 주소를 확인하고 보고서·ZIP·제출 SHA를 다시 확정한다. LMS에는 아직 제출하지 않았다.
+## 실제 배포
 
-Firefox의 UI 자동화는 현재 Windows 브라우저 URL 정책 미지원으로 도구가 차단했다. 사용자 인증·보안 경고를 자동으로 우회하지 않았다. GitHub·Firebase 설정은 기존 로컬 로그인과 공식 API/CLI로 진행했다.
+- 주소: http://s.jedutools.io:21145/
+- 릴리스: `20261215T102341Z`. `/var/www/galpi/current`가 이 릴리스를 가리킨다.
+- 이메일·비밀번호 로그인, 저장, 새로고침, 재로그인, 타 계정·비로그인 접근 거절 확인.
+- 서버에는 현재 릴리스만 유지한다. 직접 만든 옛 릴리스 3개와 임시 업로드 폴더 4개를 정리했다.
+- HTTP 페이지 전송은 암호화되지 않는다. 명세에 HTTPS가 필수라는 뜻으로 설명하지 않는다.
 
-## 로컬 재시작
+## 남은 과제 작업
 
-```text
-npm run emulators
-```
+1. 실제 휴대폰·태블릿에서 같은 계정 연동과 화면 확인. 자동화 viewport 검사는 실제 장치 검사가 아니다.
+2. 채점 기간 동안 유지할 이메일 테스트 계정과 LMS 로그인 정보 준비.
+3. 최종 제출에 사용할 커밋 SHA를 확정하고 GitHub의 해당 커밋 Actions 결과·교수 열람 권한을 확인한다. 이번 저장소 최신화의 변경은 PR #3에서 추적한다.
+4. 교수 GitHub·영상 열람 권한, 이름·학번·팀 구성, 제출 SHA와 영상 링크 확정.
+5. 최신 PDF·ZIP 초안을 실제 제출 정보로 확정하고 시연 영상을 준비한 뒤 LMS 제출. 구버전 PDF·에뮬레이터 시연·ZIP은 사용자 직접 실행으로 삭제 완료했다. 새 초안은 이름·학번·팀 구성을 요청대로 미입력으로 두며, ZIP의 생성 시점·기준 커밋·작업 폴더 변경 여부는 내부 manifest에서 확인한다.
 
-다른 터미널에서:
+원래 명세의 기능별 순차 검토 전에 전체 구현이 진행된 사실은 사후 검토로 바뀌지 않는다. 보고서에서 그 순서를 준수했다고 주장하지 않는다.
 
-```text
-npm run seed
-npm run dev
-```
+## 기존 원격 리소스
 
-에뮬레이터 전용: `student@example.com` / `Study1234!`. 실제 서비스 계정과 다르다. 에뮬레이터 테스트를 다시 실행하면 테스트 프로젝트의 기존 데이터가 초기화되므로 시연과 동시에 실행하지 않는다.
+- GitHub: https://github.com/studentnoname/galpi-weekly-workspace
+- 구현 브랜치: `feature/complete-workspace`, [PR #3](https://github.com/studentnoname/galpi-weekly-workspace/pull/3), 기본 브랜치: `main`. 반영·검사 상태는 PR과 Actions의 해당 커밋 기록을 따른다.
+- Firebase: `galpi-weekly-20261116`, 실제 Rules 배포 유지.
+
+로컬 실행·에뮬레이터는 README의 기존 명령을 따른다. SSH 개인키·환경 파일은 Git과 배포 업로드에서 제외한다.
+
+## 현재 제출 초안
+
+- `output/pdf/galpi-report.pdf`: 22쪽. 최신 검사·실제 Claude 사후 검토·JCloud 연결 근거를 반영했다. Poppler로 전체 페이지를 렌더링해 확인했고 한글·페이지 여백 검사도 통과했다. 생성·확인 기록은 `output/test-results/report.json`에 유지한다.
+- `output/submission/galpi-submission.zip`: 현재 소스·배포 빌드·보고서·화면·검증 JSON의 로컬 사본. 삭제된 파일은 소스 목록에서도 제외한다. manifest의 `sourceCommit`과 `workingTreeDirty`로 생성 당시 상태를 표시한다. 제출자 정보·영상·실제 장치 확인이 남아 있어 `draft`로 유지한다.
+- 이름·학번·팀 구성은 사용자 요청대로 미입력이다. 실제 장치·채점 계정·영상·교수 열람 권한·LMS 제출은 위 남은 과제 목록대로 확인해야 한다.
+- 이번 PDF 검사를 위해 새로 생성한 `tmp/pdfs`의 렌더링 이미지는 삭제 시도가 실행 도구의 `blocked by policy`로 차단되어 남아 있다. 기존 생성물 60개의 사용자 삭제 완료와 별개이며 ZIP에는 포함하지 않았다. 상세 거절 사유는 제공되지 않았고 다른 도구로 우회 삭제하지 않았다.
+
+## 사용하지 않는 파일 정리
+
+- 삭제 완료: 일회성 Firebase·GitHub 설정 도구, 완료된 검토의 패킷 생성기, 에뮬레이터 시연 녹화기, 중복 준비 문서 5개. 연결된 npm 명령·문서와 HTML 보고서 설정도 정리했다.
+- 확인 완료: 빌드, 단위 23개, Rules 25개, 전체 E2E 8개 통과. 최신 결과는 `output/test-results/verification.json`과 개별 JSON에 유지한다.
+- 삭제 완료: 구버전 영상·PDF·ZIP, 배포 압축파일, 검토 중간 파일, 임시 렌더링·HTML 보고서·중간 로그·구버전 로그인 이미지. 사용자가 PowerShell에서 2026.12.15 20:30:55 한국 시간에 생성물 60개, 51,113,059바이트를 삭제했다. 삭제 도구도 성공 후 자신을 삭제했다.
+- 확인 근거: `verification.json`의 사용자 실행 기록과 해당 폴더·일회성 도구의 부재를 확인했다. 실행 도구의 기존 `blocked by policy` 거절 이력은 개발 기록에 남겼으며 에이전트가 우회 실행하지 않았다.
+- 보존: 필수 소스·테스트의 seed·메모리 저장소, 실제 명세·Claude 검토 결과·보안 설정·환경 파일·SSH 키·현재 배포 빌드.
+
+## 2026.12.15 저장소 최신화 요청의 재검증
+
+빌드, 단위 23개·Rules 25개·전체 E2E 8개를 재실행해 통과했다. JCloud 실제 이메일 로그인·저장·완료·본문 수정과 이력·새로고침·재로그인·소유권 검증 22단계도 통과했고 검사용 계정과 문서를 정리했다. 외부 화면 14개 검사와 1280/390/820px 접근성·넘침·민감 경로 차단·현재 production 빌드 SHA-256 일치를 확인했다. 검사만 수행했으며 JCloud 배포 설정과 실사용자 계정은 변경하지 않았다. 실제 장치 검사를 대신하지 않는다.

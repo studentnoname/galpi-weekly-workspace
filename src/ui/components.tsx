@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { addDays, shortDate } from '../domain/dates';
-import { canCollapse, ConflictError, errorMessage } from '../domain/model';
+import { AppError, canCollapse, ConflictError, errorMessage } from '../domain/model';
 export function IconButton({
   icon: Icon,
   label,
@@ -56,7 +56,9 @@ export function Modal({
   color?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const opener = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  const opener = useRef(
+    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  );
   useEffect(() => {
     const element = ref.current!;
     element.showModal();
@@ -77,7 +79,7 @@ export function Modal({
       style={{ borderTopColor: color }}
     >
       <div className="modal-heading">
-        <h2>{title}</h2>
+        <h2 className="sr-only">{title}</h2>
         <IconButton icon={X} label="닫기" onClick={onClose} />
       </div>
       {children}
@@ -102,6 +104,31 @@ export function CollapsibleBody({ text }: { text: string }) {
     </div>
   );
 }
+async function copyInput(text: string) {
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through when the browser does not allow the asynchronous API.
+    }
+  }
+  const opener = document.activeElement;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.append(field);
+  try {
+    field.focus();
+    field.select();
+    return document.execCommand('copy');
+  } finally {
+    field.remove();
+    if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+  }
+}
 export function Failure({
   error,
   onRetry,
@@ -114,8 +141,14 @@ export function Failure({
   onRebase?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  useEffect(() => {
+    setCopied(false);
+    setCopyFailed(false);
+  }, [error, input]);
   if (!error) return null;
   const conflict = error instanceof ConflictError;
+  const retryable = !(error instanceof AppError) || error.code === 'network';
   return (
     <div role="alert" className={`failure ${conflict ? 'conflict' : ''}`}>
       <div className="failure-title">
@@ -147,21 +180,26 @@ export function Failure({
               label="내 입력 복사"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(input ?? '');
-                  setCopied(true);
+                  const success = await copyInput(input ?? '');
+                  setCopied(success);
+                  setCopyFailed(!success);
                 } catch {
                   setCopied(false);
+                  setCopyFailed(true);
                 }
               }}
             />
             {copied && <small role="status">복사했어요</small>}
+            {copyFailed && (
+              <small role="status">복사하지 못했어요. 내 입력을 직접 선택해 복사해 주세요.</small>
+            )}
           </div>
         </>
-      ) : (
+      ) : retryable ? (
         <button type="button" className="text-button" onClick={onRetry}>
           다시 시도
         </button>
-      )}
+      ) : null}
     </div>
   );
 }

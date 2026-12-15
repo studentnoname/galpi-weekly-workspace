@@ -13,3 +13,4 @@ tmp/
 output/
 .DS_Store
 *.tsbuildinfo
+*.pem

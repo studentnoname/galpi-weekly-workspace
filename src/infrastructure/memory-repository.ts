@@ -11,8 +11,10 @@ import {
   type Workspace,
 } from '../domain/model';
 import { stateOf } from '../domain/task-state';
+import { weekStart } from '../domain/dates';
 /** Unit-test replacement. Production always uses Firestore. */
 export class MemoryRepository implements WorkspaceRepository {
+  constructor(private random: () => number = Math.random) {}
   data: Workspace = structuredClone(EMPTY_WORKSPACE);
   private history = new Map<string, Revision[]>();
   private listeners = new Set<(data: Workspace) => void>();
@@ -42,7 +44,7 @@ export class MemoryRepository implements WorkspaceRepository {
       ...input,
       title: requiredText(input.title, 120),
       solution: requiredText(input.solution),
-      colorKey: input.colorKey ?? available[0],
+      colorKey: input.colorKey ?? available[Math.floor(this.random() * available.length)],
       revision: 0,
       archivedAt: null,
       createdAt: now,
@@ -51,7 +53,8 @@ export class MemoryRepository implements WorkspaceRepository {
     this.emit();
   }
   private plan(plan: WeeklyItem) {
-    const current = this.data.plans.find((p) => p.id === plan.id)!;
+    const current = this.data.plans.find((p) => p.id === plan.id);
+    if (!current) throw new AppError('계획을 찾을 수 없어요.');
     if (current.revision !== plan.revision) throw new ConflictError(structuredClone(current));
     if (current.archivedAt !== null) throw new AppError('보관한 항목은 수정할 수 없어요');
     return current;
@@ -81,6 +84,7 @@ export class MemoryRepository implements WorkspaceRepository {
   async archivePlan(plan: WeeklyItem) {
     const current = this.plan(plan);
     current.archivedAt = Date.now();
+    current.updatedAt = current.archivedAt;
     current.revision++;
     this.emit();
   }
@@ -88,6 +92,8 @@ export class MemoryRepository implements WorkspaceRepository {
     const plan = this.data.plans.find((p) => p.id === input.weeklyItemId);
     if (input.weeklyItemId && (!plan || plan.archivedAt !== null))
       throw new AppError('계획을 연결할 수 없어요');
+    if (plan && plan.weekStart !== weekStart(input.date))
+      throw new AppError('이번 주의 계획을 선택해 주세요');
     const now = Date.now();
     this.data.tasks.push({
       id: crypto.randomUUID(),
@@ -105,7 +111,8 @@ export class MemoryRepository implements WorkspaceRepository {
     this.emit();
   }
   private task(task: Task) {
-    const current = this.data.tasks.find((t) => t.id === task.id)!;
+    const current = this.data.tasks.find((t) => t.id === task.id);
+    if (!current) throw new AppError('작업을 찾을 수 없어요.');
     if (current.revision !== task.revision) throw new ConflictError(structuredClone(current));
     stateOf(current).assertEditable();
     return current;

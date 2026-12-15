@@ -2,6 +2,8 @@
 
 주간 할 일과 해결 방법을 정리하고, 최근 기록을 참고해 오늘 작업을 작성하는 개인용 웹서비스입니다. React + TypeScript, Firebase Authentication, Cloud Firestore를 사용합니다.
 
+배포된 웹: http://s.jedutools.io:21145/ (이메일·비밀번호 로그인).
+
 ## 빠른 로컬 실행
 
 필요 환경: Node.js 24, npm, Java 21 이상. Windows에서 이번 작업에 설치한 Java는 `%LOCALAPPDATA%/CodexTools/jdk21`이며 실행 래퍼가 자동으로 찾습니다. 다른 환경에서는 Java를 설치하고 JAVA_HOME 또는 PATH를 설정하세요.
@@ -26,7 +28,7 @@ npm run dev
 
 ## 제공 기능
 
-- 오늘 비보관 작업 유무에 따른 첫 화면과 이메일·비밀번호 로그인.
+- 오늘 비보관 작업 유무에 따른 첫 화면, 이메일·비밀번호 로그인.
 - 월~일 주 선택, 주간 제목·해결 방법, 중복 없는 6색과 보관.
 - 미연결/계획 연결 오늘 작업, 직접 완료 체크, 완료 상태를 유지하는 본문 수정.
 - 수정 전·후 이력, 공백 포함 90자 초과 본문 접기, 최근 과거 기록 읽기.
@@ -43,19 +45,20 @@ npx playwright install chromium
 npm run test:integration
 ```
 
-이미 에뮬레이터를 켰다면 `npm run test:rules:running`, `npm run seed`, `npm run test:e2e`를 **차례로** 실행하세요. Rules 테스트가 개발용 테스트 데이터를 초기화합니다. 테스트 결과·시연 화면은 `output/`, 상세 브라우저 보고서는 `playwright-report/`에 생성합니다.
+이미 에뮬레이터를 켰다면 `npm run test:rules:running`, `npm run seed`, `npm run test:e2e`를 **차례로** 실행하세요. Rules 테스트가 개발용 테스트 데이터를 초기화합니다. 현재 테스트 결과·검증 화면은 `output/`에 생성합니다. 동영상·trace·추가 스크린샷은 실패할 때만 `test-results/`에 남깁니다.
 
 GitHub Actions는 Node 24·Java 21로 빌드·단위·Rules·E2E를 수행하고 결과를 Artifact로 남깁니다. Firebase 관리자 키 없이 로컬 에뮬레이터에서 실행합니다.
 
+실제 Firebase 검증은 `npm run test:cloud`로 별도 실행합니다. 기존 Firebase CLI 로그인과 production 설정이 필요하며, 실제 임시 계정 2개를 만든 뒤 해당 계정·데이터를 삭제합니다. [검증 결과와 범위](docs/FIREBASE_VERIFICATION.md)를 참고하세요.
+
 ## 구조와 제출 자료
 
-- [준비 문서](PREPARATION.md): 기능명세 요약과 원래 진행 계획.
 - [구조와 패턴 8종](docs/ARCHITECTURE.md): 실제 파일·협력 구조·대안·검증·한계.
 - [개발·AI 사용 기록](docs/DEVELOPMENT_LOG.md): 실제 수행·수정·미완료 단계.
 - [수용 검증표](docs/ACCEPTANCE.md), [배포 안내](docs/DEPLOYMENT.md), [제출 입력안](docs/SUBMISSION.md).
-- `docs/reviews/`: 지정 Claude 기능별 검토 자료. 미수행 검토를 완료로 표기하지 않습니다.
+- [Claude 검토 결과](docs/reviews/CLAUDE_REVIEW.md): Opus 5.5 실제 검토·지적 반영·재검증. 원래 기능별 순차 검토와 이번 사후 검토를 구분합니다.
 - `npm run report`: PDF 보고서 생성. Python 3와 `pip install reportlab pillow`가 필요합니다.
-- `npm run demo`: 에뮬레이터 앱의 1~3분 시연 영상 생성.
+- 제출용 1~3분 영상은 JCloud 실제 앱을 녹화하고 열람 가능한 링크로 제공합니다.
 - `npm run package:submission`: 소스·문서·증거·빌드 결과를 제출용 ZIP으로 구성.
 
 ## 실제 리소스와 완료 범위
@@ -64,4 +67,4 @@ GitHub: https://github.com/studentnoname/galpi-weekly-workspace
 
 Firebase: `galpi-weekly-20261116`, 웹 앱과 서울 Firestore 생성. 실서비스 진행 상태는 [배포 안내](docs/DEPLOYMENT.md)에 기록합니다.
 
-로컬 구현과 자동화 검증을 수행했습니다. 지정 Claude 검토, JCloud 외부 배포·실제 장치 검증, 교수 열람 권한·LMS 정보는 별도 확인 전까지 최종 완료가 아닙니다. 본 소스와 문서는 Codex의 지원으로 제작했으며 본인의 실제 검토·기여를 제출 보고서에 추가해야 합니다.
+과제 필수 기능과 이메일·비밀번호 로그인만 제공합니다. Google 로그인, HTTP 로그인 차단, 로그인 홍보 문구, 사용하지 않는 Docker 배포 파일은 제거했습니다. 실제 Claude Opus 5.5 검토·수정과 JCloud 외부 이메일 로그인·저장 검증을 수행했습니다. 실제 장치 검사, 교수 열람 권한·LMS 정보와 최종 제출 자료는 남아 있습니다. HTTPS는 명세에 필수로 지정돼 있지 않으며, 현재 HTTP 주소는 페이지 전송이 암호화되지 않는 한계가 있습니다. 본 소스와 문서는 Codex의 지원으로 제작했으며 본인의 실제 검토·기여를 제출 보고서에 추가해야 합니다.

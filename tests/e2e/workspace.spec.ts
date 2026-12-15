@@ -93,6 +93,7 @@ test('FR-04/05/06/07: unlinked task, two edits, completion persistence and archi
   await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
   await page.getByRole('button', { name: '오늘 작업 추가', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('내용을 입력해 주세요');
+  await expect(page.getByRole('button', { name: '다시 시도', exact: true })).toHaveCount(0);
   await addTask(page, '처음 작업');
   await expect(page.getByRole('heading', { name: '미연결', exact: true })).toBeVisible();
   await page.getByRole('checkbox', { name: '처음 작업 완료', exact: true }).click();
@@ -207,6 +208,21 @@ test('FR-08/09: live synchronization and stale edit conflict preserve both input
   await expect(page.getByRole('alert')).toContainText('다른 기기에서 먼저 수정했어요');
   await expect(page.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue('보존할 내 입력');
   await expect(page.getByRole('alert')).toContainText('다른 기기의 최신 작업');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    document.addEventListener('copy', (event) => {
+      // Verify the browser copy event without touching the user's system clipboard.
+      event.preventDefault();
+      const field = document.activeElement;
+      document.documentElement.dataset.copiedDraft =
+        field instanceof HTMLTextAreaElement ? field.value : '';
+    });
+  });
+  await page.getByRole('button', { name: '내 입력 복사', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('복사했어요');
+  await expect(page.locator('html')).toHaveAttribute('data-copied-draft', '보존할 내 입력');
+  await page.getByRole('textbox', { name: '작업 수정 내용' }).fill('복사 후 바뀐 입력');
+  await expect(page.getByText('복사했어요', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '최신 기록에서 다시 수정', exact: true }).click();
   await expect(page.getByRole('textbox', { name: '작업 수정 내용' })).toHaveValue(
     '다른 기기의 최신 작업',
@@ -245,4 +261,51 @@ test('FR-09: network failure keeps draft and retry saves after reconnect', async
   await expect(page.locator('.task-text')).toContainText('실패해도 남는 내용', {
     timeout: 20000,
   });
+});
+
+test('Claude F-01/F-06: plan retry saves the latest draft after a failed write', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90000);
+  await login(page, await newAccount(request));
+  await addPlan(page, '재시도 계획', '처음 해결 방법');
+  await page.getByRole('button', { name: '재시도 계획 수정', exact: true }).click();
+  await page.getByRole('textbox', { name: '할 일 제목 수정', exact: true }).fill('');
+  await page.getByRole('button', { name: '계획 수정 저장', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('내용을 입력해 주세요');
+  await expect(page.getByRole('textbox', { name: '할 일 제목 수정', exact: true })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: '다시 시도', exact: true })).toHaveCount(0);
+  await page.getByRole('textbox', { name: '할 일 제목 수정', exact: true }).fill('재시도 계획');
+  await page.getByRole('textbox', { name: '해결 방법 수정', exact: true }).fill('실패 당시 입력');
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: '계획 수정 저장', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('저장하지 못했어요', { timeout: 45000 });
+  await page
+    .getByRole('textbox', { name: '해결 방법 수정', exact: true })
+    .fill('다시 시도할 최신 입력');
+  await page.context().setOffline(false);
+  await page.getByRole('button', { name: '다시 시도', exact: true }).click();
+  await expect(page.getByText('다시 시도할 최신 입력', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('다시 시도할 최신 입력', { exact: true })).toBeVisible();
+});
+
+test('Claude F-02: an unsaved task draft survives the Korean midnight boundary', async ({
+  page,
+  request,
+}) => {
+  await page.clock.install();
+  await login(page, await newAccount(request));
+  await page.getByRole('button', { name: '오늘 작업', exact: true }).click();
+  const input = page.getByRole('textbox', { name: '오늘 작업 내용', exact: true });
+  await input.fill('자정을 넘겨도 보존할 입력');
+  await page.clock.setSystemTime(new Date(`${todayKST()}T14:59:50Z`));
+  await page.clock.runFor(16000);
+  await expect(input).toHaveValue('자정을 넘겨도 보존할 입력');
+  const date = addDays(todayKST(), 1).split('-');
+  await expect(page.locator('.date-heading h1')).toHaveText(`${Number(date[1])}.${date[2]}`);
 });

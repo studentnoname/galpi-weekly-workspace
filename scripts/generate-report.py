@@ -109,7 +109,7 @@ def page(canvas,doc):
     canvas.restoreState()
 
 now=datetime.now(timezone(timedelta(hours=9))).strftime('%Y.%m.%d')
-story.extend([Spacer(1,58),p('TERM PROJECT / IMPLEMENTATION & VERIFICATION','eyebrow'),Spacer(1,27),p('갈피.','cover'),p('주간 계획과<br/>일일 작업 관리','h1'),Spacer(1,20),p('React + TypeScript / Firebase Authentication / Cloud Firestore','small'),Spacer(1,35),diagram(['주간 계획','오늘 작업','수정·완료','변경 이력']),Spacer(1,28),p(f'요구사항 기준: v1.4 (2026.11.16) / 작성일: {now}'),p('로컬 구현·자동화 검증 결과와 실제 수행 근거를 정리했습니다. 지정 Claude 검토·JCloud 배포·실제 장치 검증이 남아 있어 최종 제출 완료로 판정하지 않습니다.'),p('이름·학번·팀 구성: 제출 전 본인 정보 확인 필요','small'),PageBreak()])
+story.extend([Spacer(1,58),p('TERM PROJECT / IMPLEMENTATION & VERIFICATION','eyebrow'),Spacer(1,27),p('갈피.','cover'),p('주간 계획과<br/>일일 작업 관리','h1'),Spacer(1,20),p('React + TypeScript / Firebase Authentication / Cloud Firestore','small'),Spacer(1,35),diagram(['주간 계획','오늘 작업','수정·완료','변경 이력']),Spacer(1,28),p(f'요구사항 기준: v1.4 (2026.11.16) / 작성일: {now}'),p('구현·자동화 검사·실제 Claude 사후 검토·JCloud 배포를 수행한 보고서 초안입니다. 실제 장치 확인, 제출자 정보, 최종 GitHub 반영과 영상·LMS 제출은 남아 있습니다.'),p('이름: 미입력 / 학번: 미입력 / 팀 구성: 미입력','small'),PageBreak()])
 heading('01 / SERVICE & SCOPE','서비스와 확인된 결과')
 story.append(p('해야 할 일과 해결 방법을 주간 기준으로 정리하고, 최근 과거 기록을 참고해 오늘 작업을 직접 작성하는 개인용 웹서비스입니다. 최신 본문은 목록에, 이전 본문과 변경 시각은 이력에 보존합니다.'))
 story.append(diagram(['로그인 / UID 경계','주간 계획 / 6색','일일 작업 / revision','이력 / 보관함']))
@@ -119,12 +119,14 @@ for name in ['unit','rules']:
     data=json.loads((ROOT/f'output/test-results/{name}.json').read_text(encoding='utf8'));counts.append((name,data.get('numPassedTests'),data.get('numFailedTests')))
 e2e=json.loads((ROOT/'output/test-results/e2e.json').read_text(encoding='utf8'));counts.append(('E2E',e2e['stats']['expected'],e2e['stats']['unexpected']))
 markdown('| 검증 | 통과 | 실패 |\n| --- | --- | --- |\n'+'\n'.join(f'| {name} | {passed} | {failed} |' for name,passed,failed in counts))
-story.append(p('빌드: TypeScript·Vite 프로덕션 빌드 통과. 의존성: production 감사에서 알려진 취약점 0건. 개발 도구 하위 의존성의 moderate 경고는 개발 기록에 별도 남겼습니다.'))
+story.append(p('TypeScript·Vite 프로덕션 빌드 통과. 실제 Firebase 연결 22단계, JCloud 외부 프런트엔드 연결 22단계, 최종 외부 화면 검사 14개를 통과했습니다. 각 단계는 테스트 케이스 개수와 구분합니다.'))
+story.append(p('Claude Opus 5.5로 전체 정적 검토 2회와 집중 검토 1회를 수행했습니다. FR-01~09와 디자인 패턴 8종은 수정 후 정적 판정 pass입니다. 원래 기능별 순차 검토 대신 사후 검토를 수행한 절차상의 차이는 유지합니다.'))
+story.append(p('근거: output/test-results/verification.json, cloud.json, cloud-jcloud.json, jcloud-required-only.json 및 docs/reviews/의 실제 검토 응답. 실제 휴대폰·태블릿 검사는 미완료입니다.','small'))
 story.append(p('초기 범위 제외: 알림, 외부 캘린더 연동, 공유·협업, 오프라인 편집.','small'))
 story.append(p('새 프로젝트이므로 패턴별 적용 전후는 대안 구조와 현재 구현을 비교한 것입니다. 기존 앱을 리팩터링한 이력을 뜻하지 않습니다.','small'))
 story.append(PageBreak())
 heading('02 / INTERFACE','실행 화면과 반응형 구성')
-story.append(p('실제 에뮬레이터 계정으로 로그인해 실행한 화면입니다. 예시 기록과 개인정보가 없는 테스트용 계정을 사용했습니다.'))
+story.append(p('Firebase 에뮬레이터의 테스트 전용 계정과 예시 기록으로 실행한 화면입니다. 아래 기능 화면을 JCloud 실사용 데이터라고 주장하지 않습니다. JCloud 실제 연결은 별도의 실행 결과 JSON으로 검증했습니다.'))
 story.append(picture(ROOT/'output/screenshots/today-desktop.png',height=515));story.append(p('오늘 작업: 날짜 → 이번 주 막대 → 열린 참고 패널 → 작성 → 색상 그룹 목록.','small'));story.append(PageBreak())
 heading('02 / INTERFACE','주간 계획과 휴대폰 화면')
 left=[picture(ROOT/'output/screenshots/weekly-desktop.png',width=325,height=270),Spacer(1,17),p('주간 계획: 제목·해결 방법과 고유 색상, 달력·수정·보관 아이콘.','small'),picture(ROOT/'output/screenshots/history-desktop.png',width=325,height=245),p('변경 이력: 최신순 시각과 전·후 본문, 90자 초과만 펼치기.','small')]
@@ -167,11 +169,14 @@ for line in [
  'GitHub 비공개 저장소: https://github.com/studentnoname/galpi-weekly-workspace',
  'Firebase 프로젝트: galpi-weekly-20261116 / 웹 앱: Galpi Web',
  'Cloud Firestore: 서울 asia-northeast3 Standard, 무료 할당 데이터베이스. Security Rules와 인덱스 배포 완료.',
- 'Authentication 초기 설정: API에서 CONFIGURATION_NOT_FOUND를 확인해 사용자 콘솔 초기화를 요청했습니다. 실제 로그인·저장 인수 검증은 완료되지 않았습니다.',
- 'JCloud: 정확한 접속 주소·배포 환경 확인 대기. Nginx 정적 설정과 다단계 Dockerfile을 준비했습니다.',
- '외부 검토: 기능별 FR-01~09 검토 패킷을 생성했습니다. Claude Opus 5.5 검토는 수행하지 않았습니다.',
+ 'Authentication: 이메일·비밀번호 인증을 사용합니다. Google 로그인은 필수 기능만 유지하라는 요청으로 제거했습니다. 실제 실행 근거는 docs/FIREBASE_VERIFICATION.md를 따릅니다.',
+ 'JCloud: http://s.jedutools.io:21145/ . 현재 사용 중인 Nginx 정적 배포만 유지합니다. 배포 검증과 한계는 docs/DEPLOYMENT.md와 docs/WORK_STATUS.md를 따릅니다.',
+ '외부 검토: Claude의 실제 검토 결과와 지적 반영 여부는 docs/reviews/ 및 docs/WORK_STATUS.md를 따릅니다. 기능별 검토 전 다음 기능을 제작한 원래의 절차 위반을 소급하여 준수했다고 기록하지 않습니다.',
  '실제 장치·교수 열람 권한·학번·팀 구성·LMS 제출·영상 업로드는 별도 확인이 필요합니다.',
 ]:story.append(p('• '+line))
+story.append(p('JCloud 최종 로그인 화면','h2'))
+story.append(picture(ROOT/'output/screenshots/required-only-login-desktop.png',height=150))
+story.append(p('최종 외부 화면 검사에서 캡처한 이메일·비밀번호 로그인 화면. 비밀번호와 사용자 데이터는 포함하지 않았습니다.','small'))
 story.append(p('실행·재현: README.md / 배포 절차: docs/DEPLOYMENT.md / 제출 입력안: docs/SUBMISSION.md / 코드 검토 자료: docs/reviews/','small'))
 story.append(p('참고 자료','h2'))
 for line in ['제공된 기능명세 weekly_task_requirements_v1.4.pdf (9쪽). 인용된 별도 Term Project 안내문과 원본 UI 시안은 독립 대조하지 못했습니다.','Firebase Transactions: https://firebase.google.com/docs/firestore/manage-data/transactions','Firebase Rules: https://firebase.google.com/docs/rules/manage-deploy','Vite: https://vite.dev/guide/','Identity Toolkit Config API: https://docs.cloud.google.com/identity-platform/docs/reference/rest/v2/projects/updateConfig','라이브러리와 AI 사용 범위는 docs/DEVELOPMENT_LOG.md에 기록했습니다.']:story.append(p(line,'small'))

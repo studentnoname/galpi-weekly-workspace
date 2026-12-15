@@ -239,87 +239,22 @@ textarea:focus {
 .login-layout {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  place-items: center;
+  padding: 32px 24px;
 }
-.login-intro {
-  position: relative;
-  padding: 54px 8vw;
-  background: #e8ebdf;
-  border-right: 1px solid var(--ink);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
+.modal-heading > .icon-button,
+.palette-heading > .icon-button {
+  margin-left: auto;
 }
-.login-message {
-  margin: 90px 0 110px;
-}
-.login-kicker {
-  font-size: 11px;
-  letter-spacing: 2.2px;
-  color: var(--muted);
-  margin-bottom: 28px;
-}
-.login-message h1 {
-  font-size: clamp(38px, 4.2vw, 68px);
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: -3px;
-}
-.login-message h1 > span {
-  color: var(--blue);
-}
-.login-caption {
-  font-size: 13px;
-  letter-spacing: 0.4px;
-}
-.bookmark-art {
-  display: flex;
-  height: 155px;
-  gap: 17px;
-  margin-top: 55px;
-  align-items: flex-start;
-  transform: rotate(-8deg);
-  transform-origin: left top;
-}
-.bookmark-art div {
-  width: 46px;
-  height: 125px;
-  background: var(--blue);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-}
-.bookmark-art div:nth-child(2) {
-  background: #8a6800;
-  transform: translateY(16px);
-}
-.bookmark-art div:nth-child(3) {
-  background: #13777a;
-  transform: translateY(32px);
-}
-.login-panel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 70px 50px;
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--error);
 }
 .login-form {
   width: min(100%, 350px);
 }
-.form-mark {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--blue);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  margin-bottom: 22px;
-}
-.login-form h2 {
-  font-size: 27px;
-  font-weight: 500;
-  letter-spacing: -1px;
-  margin-bottom: 43px;
+.login-form > .brand {
+  margin-bottom: 36px;
 }
 .login-field {
   display: flex;
@@ -347,25 +282,13 @@ textarea:focus {
 .login-submit {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 29px;
-}
-.login-submit > span {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--muted);
 }
 .login-arrow {
   width: 58px;
   height: 58px;
   flex-basis: 58px;
-}
-.login-foot {
-  position: absolute;
-  bottom: 54px;
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  color: var(--muted);
 }
 .login-error {
   display: flex;
@@ -406,9 +329,6 @@ textarea:focus {
 .sidebar .brand {
   gap: 0;
 }
-.sidebar .brand > span {
-  display: none;
-}
 .sidebar nav {
   display: flex;
   flex-direction: column;
@@ -435,55 +355,8 @@ textarea:focus {
 .sidebar nav .icon-button:last-child {
   margin-top: 20px;
 }
-.sidebar-line {
-  width: 24px;
-  flex: 1;
-  border-right: 1px solid var(--line);
-  transform: translateX(-12px);
-  margin-top: 55px;
-  max-height: 160px;
-}
-.sidebar-year {
-  font-size: 10px;
-  writing-mode: vertical-rl;
-  margin-top: 25px;
-  color: var(--muted);
-  letter-spacing: 2px;
-}
 .workspace-shell {
   margin-left: 104px;
-}
-.topbar {
-  height: 83px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 5.5vw;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.topbar-title {
-  font-size: 14px;
-  font-weight: 500;
-}
-.topbar-account {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  font-size: 12px;
-  color: var(--muted);
-  min-width: 0;
-}
-.topbar-account > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.account-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--blue);
-  flex-shrink: 0;
 }
 .workspace {
   max-width: 1160px;
@@ -492,12 +365,6 @@ textarea:focus {
 }
 .page-heading {
   margin-bottom: 35px;
-}
-.heading-label {
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 2px;
-  margin-bottom: 15px;
 }
 .date-heading {
   display: flex;
@@ -1074,24 +941,6 @@ textarea:focus {
 .load-error > p {
   margin-top: 10px;
 }
-.workspace-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 72px;
-  padding-top: 22px;
-  border-top: 1px solid var(--ink);
-  color: var(--muted);
-  font-size: 12px;
-}
-.workspace-footer > span:last-child {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.footer-dot {
-  color: var(--blue);
-}
 /* Archive and history */
 .archive-tabs {
   display: flex;
@@ -1306,10 +1155,6 @@ textarea:focus {
     padding-left: 50px;
     padding-right: 50px;
   }
-  .topbar {
-    padding-left: max(50px, calc((100vw - 104px - 1060px) / 2));
-    padding-right: max(50px, calc((100vw - 104px - 1060px) / 2));
-  }
 }
 @media (max-width: 1000px) {
   .sidebar {
@@ -1320,10 +1165,6 @@ textarea:focus {
   }
   .workspace {
     padding: 40px 4vw 25px;
-  }
-  .topbar {
-    padding: 0 4vw;
-    height: 72px;
   }
   .week-heading {
     gap: 18px;
@@ -1352,30 +1193,11 @@ textarea:focus {
     flex: 1;
     width: auto;
   }
-  .login-intro {
-    padding: 40px 5vw;
-  }
-  .login-panel {
-    padding: 50px 6vw;
-  }
-  .login-message h1 {
-    font-size: 43px;
-  }
   .plan-row {
     gap: 15px;
   }
 }
 @media (max-width: 640px) {
-  .login-layout {
-    grid-template-columns: 1fr;
-    min-height: 100dvh;
-  }
-  .login-intro {
-    padding: 27px 27px 30px;
-    border-right: 0;
-    border-bottom: 1px solid var(--ink);
-    min-height: 300px;
-  }
   .brand-large {
     font-size: 28px;
   }
@@ -1383,52 +1205,9 @@ textarea:focus {
     width: 25px;
     height: 32px;
   }
-  .login-message {
-    margin: 35px 0 0;
-  }
-  .login-kicker {
-    font-size: 8px;
-    margin-bottom: 15px;
-  }
-  .login-message h1 {
-    font-size: 36px;
-    letter-spacing: -2px;
-    line-height: 1.45;
-  }
-  .bookmark-art {
-    position: absolute;
-    right: 0;
-    bottom: 30px;
-    gap: 10px;
-    height: 100px;
-    opacity: 0.9;
-  }
-  .bookmark-art > div {
-    width: 28px;
-    height: 83px;
-  }
-  .login-caption {
-    display: none;
-  }
-  .login-panel {
-    padding: 43px 27px 65px;
-    min-height: 410px;
-  }
   .login-form {
     width: 100%;
     max-width: 400px;
-  }
-  .form-mark {
-    font-size: 9px;
-    margin-bottom: 15px;
-  }
-  .login-form h2 {
-    font-size: 23px;
-    margin-bottom: 25px;
-  }
-  .login-foot {
-    bottom: 20px;
-    font-size: 8px;
   }
   .login-field {
     margin-top: 12px;
@@ -1444,11 +1223,6 @@ textarea:focus {
     padding: 7px 15px calc(7px + env(safe-area-inset-bottom));
     flex-direction: row;
     justify-content: center;
-  }
-  .sidebar .brand,
-  .sidebar-line,
-  .sidebar-year {
-    display: none;
   }
   .sidebar nav {
     flex-direction: row;
@@ -1482,28 +1256,11 @@ textarea:focus {
   .workspace-shell {
     margin: 0 0 calc(70px + env(safe-area-inset-bottom));
   }
-  .topbar {
-    height: 61px;
-    padding: 0 23px;
-    gap: 20px;
-  }
-  .topbar-title {
-    font-size: 13px;
-  }
-  .topbar-account {
-    font-size: 10px;
-    gap: 10px;
-    max-width: 60%;
-  }
   .workspace {
     padding: 34px 22px 20px;
   }
   .page-heading {
     margin-bottom: 26px;
-  }
-  .heading-label {
-    font-size: 9px;
-    margin-bottom: 17px;
   }
   .date-heading {
     gap: 12px;
@@ -1693,14 +1450,6 @@ textarea:focus {
     font-size: 16px;
   }
   .archived-plan p {
-    font-size: 13px;
-  }
-  .workspace-footer {
-    margin-top: 50px;
-    padding-top: 18px;
-    font-size: 10px;
-  }
-  .workspace-footer > span:last-child {
     font-size: 13px;
   }
   .modal {
